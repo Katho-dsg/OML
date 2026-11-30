@@ -172,6 +172,12 @@ section.block{padding-block:clamp(72px,10vw,128px)}
 .about p{color:#C9D0CE;margin:0 0 16px;max-width:520px}
 .about .btn{margin-top:12px}
 
+/* Secciones claras: mismo sistema, tokens invertidos */
+.light{--hueso:#121615;--niebla:#55605D;--verde-luz:#2F6B5A;--acero:#DCE1DF;--grafito:#EEF1F0;background:#FFFFFF;color:var(--hueso)}
+.light .about p{color:#3F4846}
+.light .btn-line{border-color:#121615;color:#121615}
+.light .btn-line:hover{background:#121615;color:#FFFFFF;border-color:#121615}
+.light .temp{background:rgba(255,255,255,.85);color:#3F4846}
 .contractor{background:var(--grafito);border-block:1px solid var(--acero)}
 .contractor .wrap{display:grid;grid-template-columns:auto 1fr auto;gap:32px;align-items:center;padding-block:40px}
 .contractor .ico{width:64px;height:64px;border-radius:50%;border:1.5px solid var(--verde);display:grid;place-items:center;color:var(--verde-luz)}
@@ -468,7 +474,7 @@ footer{border-top:1px solid var(--acero);padding-block:56px 32px;color:var(--nie
     </div>
   </section>
 
-  <section class="block" style="padding-top:0">
+  <section class="block light" aria-label="Por qué OML">
     <div class="wrap">
       <div class="why">
         <div>
@@ -495,7 +501,7 @@ footer{border-top:1px solid var(--acero);padding-block:56px 32px;color:var(--nie
     </div>
   </section>
 
-  <section class="block" id="proceso" style="padding-top:0">
+  <section class="block" id="proceso">
     <div class="wrap">
       <div class="sec-head">
         <div>
@@ -513,7 +519,7 @@ footer{border-top:1px solid var(--acero);padding-block:56px 32px;color:var(--nie
     </div>
   </section>
 
-  <section class="block" id="nosotros" style="padding-top:0">
+  <section class="block light" id="nosotros">
     <div class="wrap about">
       <div class="about-media">
         <img class="ph" src="propuesta/img/hero-backline.jpg" alt="Escenario preparado antes del show" loading="lazy" decoding="async">
