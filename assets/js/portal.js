@@ -6,13 +6,16 @@
   const VIEWS = ['inicio', 'ingresar', 'registro', 'panel', 'radicar'];
   const PRIVATE = ['panel', 'radicar'];
   let logged = false;
+  /* MODO DEMOSTRACIÓN: avanza sin validar campos ni archivos y completa con datos de ejemplo.
+     Para volver a las validaciones reales, cambia DEMO a false. */
+  const DEMO = true;
 
   /* ---------- Vistas por hash (#ingresar, #panel…) ---------- */
   function show() {
     let v = location.hash.slice(1);
     if (v === 'preguntas') { setView('inicio'); setTimeout(() => $('#preguntas')?.scrollIntoView(), 30); return; }
     if (!VIEWS.includes(v)) v = 'inicio';
-    if (PRIVATE.includes(v) && !logged) { v = 'ingresar'; history.replaceState(null, '', '#ingresar'); }
+    if (PRIVATE.includes(v) && !logged && !DEMO) { v = 'ingresar'; history.replaceState(null, '', '#ingresar'); }
     setView(v);
   }
   function setView(v) {
@@ -24,6 +27,7 @@
 
   /* ---------- Validación de un bloque de campos ---------- */
   function valid(scope) {
+    if (DEMO) return true;
     let first = null;
     $$('[required]', scope).forEach(el => {
       if (el.closest('[hidden]') || el.disabled) return;
@@ -49,12 +53,14 @@
     e.preventDefault();
     const doc = $('#l-doc'); doc.value = doc.value.replace(/\D/g, '');
     if (!valid(e.target)) return;
+    const mail = $('#r-email').value.trim();
+    $('#mailTo').textContent = mail.includes('@') ? 'a ' + mail.slice(0, 2) + '•••••@' + mail.split('@')[1] : 'al correo que registraste';
     $('[data-login="1"]').hidden = true; $('[data-login="2"]').hidden = false; $('#l-code').focus();
   });
   $('#loginB').addEventListener('submit', e => {
     e.preventDefault();
     const c = $('#l-code'); c.value = c.value.replace(/\D/g, '');
-    if (c.value.length !== 6) { c.closest('.field').classList.add('invalid'); c.focus(); return; }
+    if (!DEMO && c.value.length !== 6) { c.closest('.field').classList.add('invalid'); c.focus(); return; }
     logged = true; location.hash = 'panel';
     $('[data-login="1"]').hidden = false; $('[data-login="2"]').hidden = true; c.value = '';
   });
@@ -108,9 +114,11 @@
   const rad = $('#radForm'); rad.dataset.final = 'Enviar cobro';
   const KEY = 'oml-portal-borrador';
   const draftIds = ['c-ev', 'c-from', 'c-to', 'c-val', 'c-role', 'c-obs'];
-  const money = v => '$ ' + (Number(String(v).replace(/\D/g, '')) || 0).toLocaleString('es-CO');
+  const money = v => '$ ' + (Number(String(v).replace(/\D/g, '')) || (DEMO ? 850000 : 0)).toLocaleString('es-CO');
   const fdate = v => v ? new Date(v + 'T12:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
-  const fileName = id => $('#' + id).files[0]?.name;
+  const fileName = id => $('#' + id).files[0]?.name || (DEMO ? 'archivo-de-ejemplo.pdf' : '');
+  const evName = () => $('#c-ev').value || 'Concierto · Bogotá · 28 nov 2026';
+  const dates = () => ($('#c-from').value && $('#c-to').value) ? `${fdate($('#c-from').value)} – ${fdate($('#c-to').value)}` : '27 – 28 nov 2026';
 
   $('#c-val').addEventListener('blur', e => { if (e.target.value.trim()) e.target.value = money(e.target.value); });
   $('#c-gen').addEventListener('change', e => {
@@ -125,13 +133,13 @@
   const radW = wizard(rad, i => {
     if (i !== 2) return;
     const rows = [
-      ['Evento', $('#c-ev').value],
-      ['Fechas trabajadas', `${fdate($('#c-from').value)} – ${fdate($('#c-to').value)}`],
+      ['Evento', evName()],
+      ['Fechas trabajadas', dates()],
       ['Valor a cobrar', money($('#c-val').value)],
       ['Rol', $('#c-role').value || '—'],
       ['Cuenta de cobro', $('#c-gen').checked ? 'Se genera automáticamente en PDF' : fileName('c-f1')],
       ['Planilla PILA', fileName('c-f2')],
-      ['Informe de actividades', fileName('c-f3') || 'No adjunto'],
+      ['Informe de actividades', $('#c-f3').files[0]?.name || 'No adjunto'],
       ['Documentos fijos', 'Cédula, RUT y certificación bancaria (ya cargados)']
     ];
     $('#sum').innerHTML = rows.map(([k, v]) => `<li><span>${k}</span><b></b></li>`).join('');
@@ -142,7 +150,7 @@
     const tr = document.createElement('tr');
     tr.innerHTML = '<td class="rad"></td><td></td><td class="num"></td><td class="num"></td><td><span class="pill info">Radicado</span></td>';
     const tds = $$('td', tr);
-    tds[0].textContent = n; tds[1].textContent = $('#c-ev').value.split(' · ').slice(0, 2).join(' · ');
+    tds[0].textContent = n; tds[1].textContent = evName().split(' · ').slice(0, 2).join(' · ');
     tds[2].textContent = fdate(new Date().toISOString().slice(0, 10)); tds[3].textContent = money($('#c-val').value);
     const body = $('#claims'); if (body.querySelector('td[colspan]')) body.innerHTML = '';
     body.prepend(tr);

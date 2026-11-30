@@ -60,7 +60,7 @@
   <a class="btn btn-cta" href="index.html#cotizar">Cotizar evento</a>
 </nav>
 <main id="contenido">
-  <div class="demo-bar"><b>Prototipo navegable.</b> Los datos son de ejemplo y nada se envía.</div>
+  <div class="demo-bar"><b>Modo demostración.</b> Puedes avanzar sin llenar los campos: los datos son de ejemplo y nada se envía.</div>
 
   <!-- ===================== 1. INICIO / TUTORIAL ===================== -->
   <div class="pview on" data-view="inicio">
@@ -161,12 +161,12 @@
           </div>
           <div data-login="2" hidden>
             <h2>Revisa tu correo</h2>
-            <p class="sub">Enviamos un código de 6 dígitos a <b>c•••••@correo.com</b>. Vence en 10 minutos.</p>
+            <p class="sub">Enviamos un código de 6 dígitos <span id="mailTo">al correo que registraste</span>. Vence en 10 minutos.</p>
             <form class="stack" id="loginB" novalidate>
               <div class="field">
                 <label for="l-code">Código de acceso</label>
                 <input id="l-code" class="code-in" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required>
-                <span class="hint">En este prototipo, escribe cualquier código de 6 dígitos.</span>
+                <span class="hint">En la demostración puedes escribir cualquier código o dejarlo vacío.</span>
                 <span class="err">El código tiene 6 dígitos.</span>
               </div>
               <button class="btn btn-cta" type="submit">Ingresar <svg><use href="#i-arrow"/></svg></button>
