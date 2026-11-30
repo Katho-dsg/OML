@@ -1,0 +1,299 @@
+<!--{"title": "Portal de pagos — OML Producciones", "desc": "Radica tu cuenta de cobro y tus soportes, y sigue el estado de tu pago en un solo lugar.", "nav": "portal", "body": "portal-body", "scripts": ["assets/js/portal.js"]}-->
+<main id="contenido">
+  <div class="demo-bar"><b>Prototipo navegable.</b> Los datos son de ejemplo y nada se envía.</div>
+
+  <!-- ===================== 1. INICIO / TUTORIAL ===================== -->
+  <div class="pview on" data-view="inicio">
+    <section class="p-hero">
+      <div class="wrap">
+        <div>
+          <nav class="crumbs" aria-label="Ruta"><a href="index.html">Inicio</a><span aria-hidden="true">/</span><span>Portal de pagos</span></nav>
+          <h1 class="display">Radica tu cuenta de <em>cobro</em></h1>
+          <p class="lead">En esta sección puedes radicar tu cuenta de cobro y tus soportes para gestionar tu pago, y seguir su estado sin enviar correos.</p>
+          <div class="ctas">
+            <a class="btn btn-cta" href="#ingresar">Ingresar <svg><use href="#i-arrow"/></svg></a>
+            <a class="btn btn-line" href="#registro">Es mi primera vez</a>
+          </div>
+        </div>
+        <div class="who">
+          <b>¿Para quién es?</b>
+          Para técnicos y contratistas que trabajaron en un evento de OML y necesitan cobrar. Si ya te registraste, solo subes los documentos del periodo.
+        </div>
+      </div>
+    </section>
+
+    <div class="p-area">
+      <section class="p-sec">
+        <div class="wrap">
+          <span class="label">Cómo funciona</span>
+          <h2 class="p-title">Tres pasos para cobrar</h2>
+          <ol class="steps3">
+            <li><h3>Ingresa o regístrate</h3><p>Entras con tu cédula y un código que te llega al correo. La primera vez creas tu perfil.</p></li>
+            <li><h3>Sube tus documentos</h3><p>Cuenta de cobro y planilla del periodo. Tus documentos fijos quedan guardados.</p></li>
+            <li><h3>Sigue tu pago</h3><p>Recibes un número de radicado y ves el estado: radicado, en revisión, aprobado y pagado.</p></li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="p-sec">
+        <div class="wrap">
+          <span class="label">Antes de empezar</span>
+          <h2 class="p-title">Ten a la mano</h2>
+          <div class="havehand">
+            <div>
+              <h3>Solo la primera vez</h3>
+              <p>Quedan guardados en tu perfil. Te avisamos si alguno se vence.</p>
+              <ul class="doclist">
+                <li><svg><use href="#i-doc"/></svg><span>Cédula de ciudadanía<small>Por ambas caras</small></span></li>
+                <li><svg><use href="#i-doc"/></svg><span>RUT actualizado</span></li>
+                <li><svg><use href="#i-doc"/></svg><span>Certificación bancaria<small>Vigencia por confirmar con OML</small></span></li>
+              </ul>
+            </div>
+            <div>
+              <h3>Cada vez que cobres</h3>
+              <p>PDF, JPG o PNG de máximo 10 MB. Puedes tomar una foto con el celular.</p>
+              <ul class="doclist">
+                <li><svg><use href="#i-doc"/></svg><span>Cuenta de cobro<small>O la generamos por ti con tus datos</small></span></li>
+                <li><svg><use href="#i-doc"/></svg><span>Planilla de seguridad social (PILA)<small>La del periodo que cobras</small></span></li>
+                <li><svg><use href="#i-doc"/></svg><span>Informe de actividades<small>Solo si OML lo pide</small></span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="p-sec anchor" id="preguntas">
+        <div class="wrap faq">
+          <aside>
+            <span class="label">Preguntas frecuentes</span>
+            <h2 class="p-title" style="margin-bottom:12px">Dudas comunes</h2>
+          </aside>
+          <div class="faq-list">
+            <details open><summary>¿Cuánto tarda mi pago?</summary><p>Depende de la revisión de contabilidad. El tiempo exacto lo confirma OML; mientras tanto, puedes ver el estado de tu cobro en "Mis cobros".</p></details>
+            <details><summary>¿Tengo que subir mi RUT cada vez?</summary><p>No. La cédula, el RUT y la certificación bancaria se suben una sola vez. Solo te los pedimos de nuevo si se vencen o cambian.</p></details>
+            <details><summary>¿Puedo radicar desde el celular?</summary><p>Sí. Puedes subir archivos o tomar una foto de cada documento con la cámara del celular.</p></details>
+            <details><summary>¿Cómo sé que recibieron mis documentos?</summary><p>Al enviar ves un número de radicado y te llega una confirmación al correo.</p></details>
+            <details><summary>¿Qué pasa si me equivoco en un documento?</summary><p>Si contabilidad encuentra un problema, el cobro aparece con una nota y puedes corregirlo desde el portal.</p></details>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ===================== 2. INGRESAR ===================== -->
+  <div class="pview p-area" data-view="ingresar">
+    <section class="p-sec">
+      <div class="wrap">
+        <div class="p-card p-narrow">
+          <a class="linkish" href="#inicio">← Volver</a>
+          <div data-login="1">
+            <h2>Ingresar</h2>
+            <p class="sub">Escribe tu número de cédula y te enviamos un código de acceso a tu correo. No necesitas contraseña.</p>
+            <form class="stack" id="loginA" novalidate>
+              <div class="field">
+                <label for="l-doc">Número de cédula</label>
+                <input id="l-doc" inputmode="numeric" autocomplete="off" placeholder="Ej. 1020304050" required>
+                <span class="err">Escribe tu número de cédula, solo números.</span>
+              </div>
+              <button class="btn btn-cta" type="submit">Enviarme el código <svg><use href="#i-arrow"/></svg></button>
+            </form>
+            <p class="sub" style="margin:22px 0 0">¿Es tu primera vez? <a class="linkish" href="#registro">Regístrate aquí</a></p>
+          </div>
+          <div data-login="2" hidden>
+            <h2>Revisa tu correo</h2>
+            <p class="sub">Enviamos un código de 6 dígitos a <b>c•••••@correo.com</b>. Vence en 10 minutos.</p>
+            <form class="stack" id="loginB" novalidate>
+              <div class="field">
+                <label for="l-code">Código de acceso</label>
+                <input id="l-code" class="code-in" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required>
+                <span class="hint">En este prototipo, escribe cualquier código de 6 dígitos.</span>
+                <span class="err">El código tiene 6 dígitos.</span>
+              </div>
+              <button class="btn btn-cta" type="submit">Ingresar <svg><use href="#i-arrow"/></svg></button>
+            </form>
+            <p class="sub" style="margin:22px 0 0"><button class="linkish" type="button" id="resend">Enviar un código nuevo</button></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================== 3. REGISTRO ===================== -->
+  <div class="pview p-area" data-view="registro">
+    <section class="p-sec">
+      <div class="wrap">
+        <div class="p-card p-mid">
+          <a class="linkish" href="#inicio">← Volver</a>
+          <h2>Crea tu perfil</h2>
+          <p class="sub">Lo haces una sola vez. Después, cada cobro te toma un par de minutos.</p>
+          <form id="regForm" class="wizard" novalidate>
+            <ol class="progress" aria-label="Progreso">
+              <li class="cur"><b>Paso 1</b>Tus datos</li>
+              <li><b>Paso 2</b>Datos bancarios</li>
+              <li><b>Paso 3</b>Documentos</li>
+            </ol>
+            <div class="wstep on">
+              <div class="grid2">
+                <div class="field full"><label for="r-name">Nombre completo</label><input id="r-name" autocomplete="name" required><span class="err">Escribe tu nombre completo.</span></div>
+                <div class="field"><label for="r-doc">Número de cédula</label><input id="r-doc" inputmode="numeric" required><span class="err">Escribe tu cédula.</span></div>
+                <div class="field"><label for="r-phone">Celular</label><input id="r-phone" type="tel" inputmode="tel" autocomplete="tel" required><span class="err">Escribe tu celular.</span></div>
+                <div class="field"><label for="r-email">Correo</label><input id="r-email" type="email" autocomplete="email" required><span class="hint">Aquí te llegan los códigos y confirmaciones.</span><span class="err">Escribe un correo válido.</span></div>
+                <div class="field"><label for="r-city">Ciudad</label><input id="r-city" autocomplete="address-level2"></div>
+              </div>
+            </div>
+            <div class="wstep">
+              <div class="grid2">
+                <div class="field"><label for="r-bank">Banco</label>
+                  <select id="r-bank" required><option value="">Elige tu banco</option><option>Bancolombia</option><option>Banco de Bogotá</option><option>Davivienda</option><option>BBVA</option><option>Banco de Occidente</option><option>Banco Popular</option><option>Nequi</option><option>Daviplata</option><option>Otro</option></select>
+                  <span class="err">Elige tu banco.</span></div>
+                <div class="field"><label for="r-type">Tipo de cuenta</label>
+                  <select id="r-type" required><option value="">Elige una opción</option><option>Ahorros</option><option>Corriente</option></select>
+                  <span class="err">Elige el tipo de cuenta.</span></div>
+                <div class="field full"><label for="r-acc">Número de cuenta</label><input id="r-acc" inputmode="numeric" required><span class="hint">Debe coincidir con tu certificación bancaria.</span><span class="err">Escribe el número de cuenta.</span></div>
+              </div>
+            </div>
+            <div class="wstep">
+              <div class="stack">
+                <div class="field"><label for="r-f1">Cédula (ambas caras)</label>
+                  <label class="file"><svg><use href="#i-up"/></svg><span><span class="file-name" data-empty="Sube un archivo o toma una foto">Sube un archivo o toma una foto</span><small>PDF, JPG o PNG · máx. 10 MB</small></span><input id="r-f1" type="file" accept=".pdf,image/*" required></label>
+                  <span class="err">Sube tu cédula.</span></div>
+                <div class="field"><label for="r-f2">RUT</label>
+                  <label class="file"><svg><use href="#i-up"/></svg><span><span class="file-name" data-empty="Sube un archivo o toma una foto">Sube un archivo o toma una foto</span><small>PDF, JPG o PNG · máx. 10 MB</small></span><input id="r-f2" type="file" accept=".pdf,image/*" required></label>
+                  <span class="err">Sube tu RUT.</span></div>
+                <div class="field"><label for="r-f3">Certificación bancaria</label>
+                  <label class="file"><svg><use href="#i-up"/></svg><span><span class="file-name" data-empty="Sube un archivo o toma una foto">Sube un archivo o toma una foto</span><small>PDF, JPG o PNG · máx. 10 MB</small></span><input id="r-f3" type="file" accept=".pdf,image/*" required></label>
+                  <span class="err">Sube tu certificación bancaria.</span></div>
+                <label class="consent"><input type="checkbox" id="r-ok" required> <span>Autorizo a OML el tratamiento de mis datos personales y bancarios para gestionar mis pagos, según la Ley 1581 de 2012.</span></label>
+              </div>
+            </div>
+            <div class="row-actions">
+              <button class="linkish" type="button" data-back hidden>← Paso anterior</button>
+              <div class="right"><button class="btn btn-cta" type="submit" data-next>Continuar <svg><use href="#i-arrow"/></svg></button></div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================== 4. PANEL ===================== -->
+  <div class="pview p-area" data-view="panel">
+    <section class="p-sec">
+      <div class="wrap">
+        <div class="dash-head">
+          <div>
+            <span class="label">Mi portal</span>
+            <h1>Hola, <span id="uName">Carlos</span></h1>
+            <p id="uSub">Datos de ejemplo para el prototipo.</p>
+          </div>
+          <a class="linkish" href="#inicio" id="logout">Cerrar sesión</a>
+        </div>
+        <div class="dash">
+          <div>
+            <div class="cta-card">
+              <h2>¿Trabajaste en un evento?</h2>
+              <p>Radica tu cobro en tres pasos. Solo necesitas la cuenta de cobro y la planilla del periodo.</p>
+              <a class="btn btn-cta" href="#radicar">Radicar nuevo cobro <svg><use href="#i-arrow"/></svg></a>
+            </div>
+            <div class="p-card">
+              <h3>Mis cobros</h3>
+              <p class="muted">Aquí ves en qué va cada pago.</p>
+              <div class="tbl-wrap">
+                <table class="tbl">
+                  <thead><tr><th>Radicado</th><th>Evento</th><th>Fecha</th><th>Valor</th><th>Estado</th></tr></thead>
+                  <tbody id="claims">
+                    <tr><td class="rad">OML-2026-0161</td><td>Evento corporativo · Bogotá</td><td class="num">24 nov 2026</td><td class="num">$ 850.000</td><td><span class="pill info">Radicado</span></td></tr>
+                    <tr><td class="rad">OML-2026-0156</td><td>Concierto · Medellín</td><td class="num">15 nov 2026</td><td class="num">$ 1.200.000</td><td><span class="pill warn">En revisión</span></td></tr>
+                    <tr><td class="rad">OML-2026-0149</td><td>Lanzamiento de marca · Bogotá</td><td class="num">3 nov 2026</td><td class="num">$ 640.000</td><td><span class="pill brand">Aprobado</span></td></tr>
+                    <tr><td class="rad">OML-2026-0142</td><td>Festival · Cali</td><td class="num">20 oct 2026</td><td class="num">$ 1.450.000</td><td><span class="pill ok">Pagado</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="p-card">
+            <h3>Mis documentos fijos</h3>
+            <p class="muted">Se usan en todos tus cobros.</p>
+            <ul class="docs">
+              <li><b>Cédula</b><small>Cargada el 12 mar 2026</small><span class="pill ok">Vigente</span></li>
+              <li><b>RUT</b><small>Actualizado el 12 mar 2026</small><span class="pill ok">Vigente</span></li>
+              <li id="bankDoc"><b>Certificación bancaria</b><small id="bankTxt">Venció el 12 jun 2026</small><span class="pill err" id="bankPill">Vencida</span>
+                <div class="inline-up on" id="bankUp">
+                  <label class="file"><svg><use href="#i-up"/></svg><span><span class="file-name" data-empty="Sube la nueva certificación">Sube la nueva certificación</span><small>PDF, JPG o PNG · máx. 10 MB</small></span><input id="bankFile" type="file" accept=".pdf,image/*"></label>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================== 5. RADICAR ===================== -->
+  <div class="pview p-area" data-view="radicar">
+    <section class="p-sec">
+      <div class="wrap">
+        <div class="p-card p-mid">
+          <a class="linkish" href="#panel">← Volver a mi portal</a>
+          <div id="radFlow">
+            <h2>Radicar cobro</h2>
+            <p class="sub">Guardamos tu avance mientras llenas el formulario.</p>
+            <form id="radForm" class="wizard" novalidate>
+              <ol class="progress" aria-label="Progreso">
+                <li class="cur"><b>Paso 1</b>Datos del cobro</li>
+                <li><b>Paso 2</b>Documentos</li>
+                <li><b>Paso 3</b>Revisar y enviar</li>
+              </ol>
+              <div class="wstep on">
+                <div class="grid2">
+                  <div class="field full"><label for="c-ev">Evento o proyecto</label>
+                    <select id="c-ev" required><option value="">Elige el evento</option><option>Concierto · Bogotá · 28 nov 2026</option><option>Evento corporativo · Bogotá · 26 nov 2026</option><option>Feria · Barranquilla · 22 nov 2026</option><option>Otro (lo explico en observaciones)</option></select>
+                    <span class="hint">Aparecen los eventos en los que OML te registró.</span>
+                    <span class="err">Elige el evento que vas a cobrar.</span></div>
+                  <div class="field"><label for="c-from">Desde</label><input id="c-from" type="date" required><span class="err">Elige la fecha de inicio.</span></div>
+                  <div class="field"><label for="c-to">Hasta</label><input id="c-to" type="date" required><span class="err">Elige la fecha final.</span></div>
+                  <div class="field"><label for="c-val">Valor a cobrar (COP)</label><input id="c-val" inputmode="numeric" placeholder="$ 0" required><span class="err">Escribe el valor a cobrar.</span></div>
+                  <div class="field"><label for="c-role">Rol en el evento</label><input id="c-role" placeholder="Ej. Técnico de RF"></div>
+                  <div class="field full"><label for="c-obs">Observaciones <span class="opt">(opcional)</span></label><textarea id="c-obs" placeholder="Horas extra, viáticos acordados u otra información para contabilidad."></textarea></div>
+                </div>
+              </div>
+              <div class="wstep">
+                <div class="fixed-ok"><svg><use href="#i-check"/></svg><span><b>Tus documentos fijos ya están cargados.</b> Cédula, RUT y certificación bancaria se adjuntan automáticamente a este cobro.</span></div>
+                <div class="stack">
+                  <label class="toggle"><input type="checkbox" id="c-gen"><span><b>Generar mi cuenta de cobro automáticamente</b><small>La creamos en PDF con tus datos y los del paso 1. No tienes que hacerla a mano.</small></span></label>
+                  <div class="field" id="ccField"><label for="c-f1">Cuenta de cobro</label>
+                    <label class="file"><svg><use href="#i-up"/></svg><span><span class="file-name" data-empty="Sube un archivo o toma una foto">Sube un archivo o toma una foto</span><small>PDF, JPG o PNG · máx. 10 MB</small></span><input id="c-f1" type="file" accept=".pdf,image/*" required></label>
+                    <span class="err">Sube tu cuenta de cobro o marca la opción para generarla.</span></div>
+                  <div class="field"><label for="c-f2">Planilla de seguridad social (PILA) del periodo</label>
+                    <label class="file"><svg><use href="#i-up"/></svg><span><span class="file-name" data-empty="Sube un archivo o toma una foto">Sube un archivo o toma una foto</span><small>PDF, JPG o PNG · máx. 10 MB</small></span><input id="c-f2" type="file" accept=".pdf,image/*" required></label>
+                    <span class="err">Sube la planilla del periodo que cobras.</span></div>
+                  <div class="field"><label for="c-f3">Informe de actividades <span class="opt">(solo si OML lo pidió)</span></label>
+                    <label class="file"><svg><use href="#i-up"/></svg><span><span class="file-name" data-empty="Sube un archivo o toma una foto">Sube un archivo o toma una foto</span><small>PDF, JPG o PNG · máx. 10 MB</small></span><input id="c-f3" type="file" accept=".pdf,image/*"></label></div>
+                </div>
+              </div>
+              <div class="wstep">
+                <ul class="summary" id="sum"></ul>
+                <label class="consent"><input type="checkbox" id="c-ok" required> <span>Confirmo que la información y los documentos son correctos.</span></label>
+              </div>
+              <div class="row-actions">
+                <button class="linkish" type="button" data-back hidden>← Paso anterior</button>
+                <div class="right"><button class="btn btn-cta" type="submit" data-next>Continuar <svg><use href="#i-arrow"/></svg></button></div>
+              </div>
+            </form>
+          </div>
+          <div id="radDone" class="success" hidden>
+            <div class="big-check"><svg><use href="#i-check"/></svg></div>
+            <h2>Cobro radicado</h2>
+            <p class="sub" style="margin-bottom:6px">Este es tu número de radicado. Te enviamos la confirmación a tu correo.</p>
+            <div class="rad-num" id="radNum">OML-2026-0168</div>
+            <ol class="track">
+              <li class="cur">Radicado</li><li>En revisión</li><li>Aprobado</li><li>Pagado</li>
+            </ol>
+            <p class="sub">Puedes seguir el estado en "Mis cobros".</p>
+            <a class="btn btn-cta" href="#panel">Ver mis cobros <svg><use href="#i-arrow"/></svg></a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
