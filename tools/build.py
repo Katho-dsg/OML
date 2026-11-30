@@ -25,7 +25,8 @@ HEAD = """<!doctype html>
 <meta name="description" content="{desc}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&family=Montserrat:wght@800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&family=Montserrat:wght@400;500;600;700;800&display=swap">
+<script>try{var t=new URLSearchParams(location.search).get("tipo");if(t)localStorage.setItem("oml-tipo",t);if((t||localStorage.getItem("oml-tipo"))==="montserrat")document.documentElement.classList.add("font-mont")}catch(e){}</script>
 <link rel="stylesheet" href="assets/css/oml.css">
 </head>
 <body{body}>
@@ -46,7 +47,7 @@ def build(page):
     scripts = ["assets/js/oml.js"] + cfg.get("scripts", [])
     body_cls = f' class="{cfg["body"]}"' if cfg.get("body") else ""
     html = (
-        HEAD.format(title=cfg["title"], desc=cfg["desc"], body=body_cls)
+        HEAD.replace("{title}", cfg["title"]).replace("{desc}", cfg["desc"]).replace("{body}", body_cls)
         + part("sprite.html")
         + header
         + main
