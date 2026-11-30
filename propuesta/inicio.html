@@ -1,0 +1,844 @@
+<title>OML Producciones — Inicio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&family=Montserrat:wght@800&display=swap">
+<style>
+/* Layout: editorial dark grid — small label column on the left, oversized condensed headlines on the right; stage-light scenes as imagery. */
+:root{
+  color-scheme: dark;
+  --negro:#0B0D0D;      /* fondo principal */
+  --grafito:#161A1A;    /* secciones y tarjetas */
+  --acero:#2A3130;      /* bordes */
+  --verde:#3A7A68;      /* verde OML (logo) */
+  --verde-luz:#5FC4A8;  /* acentos sobre negro */
+  --ambar:#F5A524;      /* solo acción */
+  --hueso:#F2F4F3;      /* texto */
+  --niebla:#9AA5A2;     /* texto secundario */
+  --f-display:"Bebas Neue","Oswald","Arial Narrow",Impact,sans-serif;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-logo:"Montserrat","Arial Black",system-ui,sans-serif;
+  --max:1240px;
+  --gutter-l:max(16px, env(safe-area-inset-left, 0px));
+  --gutter-r:max(16px, env(safe-area-inset-right, 0px));
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--negro);color:var(--hueso);font:400 16px/1.6 var(--f-body);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ambar);outline-offset:3px}
+.wrap{max-width:var(--max);margin:0 auto;padding-left:var(--gutter-l);padding-right:var(--gutter-r)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.label{font:600 12px/1.2 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--verde-luz)}
+.display{font-family:var(--f-display);font-weight:400;line-height:.92;letter-spacing:.005em;text-transform:uppercase;text-wrap:balance;margin:0}
+.display em{font-style:normal;color:var(--verde-luz)}
+.temp{position:absolute;right:12px;bottom:12px;z-index:3;font:500 10.5px/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--niebla);background:rgba(11,13,13,.7);padding:6px 8px;border-radius:4px}
+
+/* Botones */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:4px;font:600 15px/1 var(--f-body);text-decoration:none;cursor:pointer;border:1.5px solid transparent;transition:background .2s,color .2s,border-color .2s,transform .2s}
+.btn-cta{background:var(--ambar);color:#141008}
+.btn-cta:hover{background:#ffb83f}
+.btn-line{border-color:rgba(242,244,243,.35);color:var(--hueso);background:transparent}
+.btn-line:hover{border-color:var(--verde-luz);color:var(--verde-luz)}
+.btn svg{width:18px;height:18px;flex:none}
+
+/* Header */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--negro)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:rgba(11,13,13,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(42,49,48,.7)}
+.top .wrap{display:flex;align-items:center;gap:24px;height:72px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;flex:none}
+.logo svg{height:40px;width:auto}
+.logo span{font:500 10.5px/1.25 var(--f-body);color:var(--niebla);letter-spacing:.02em}
+.nav{display:flex;gap:28px;margin-left:auto;align-items:center}
+.nav a{font:500 14px/1 var(--f-body);text-decoration:none;color:var(--niebla);padding:8px 0;border-bottom:1.5px solid transparent}
+.nav a:hover,.nav a[aria-current="page"]{color:var(--hueso);border-color:var(--verde-luz)}
+.top-actions{display:flex;gap:10px;align-items:center}
+.top-actions .btn{min-height:42px;padding:0 16px;font-size:14px}
+.portal-link{display:inline-flex;align-items:center;gap:8px;font:500 14px/1 var(--f-body);color:var(--hueso);text-decoration:none;padding:12px 14px;border:1px solid var(--acero);border-radius:4px}
+.portal-link:hover{border-color:var(--verde-luz)}
+.portal-link svg{width:16px;height:16px;color:var(--verde-luz)}
+.menu-btn{display:none;margin-left:auto;background:none;border:1px solid var(--acero);color:var(--hueso);border-radius:4px;width:44px;height:44px;cursor:pointer}
+.menu-btn svg{width:20px;height:20px}
+.mobile-nav{display:none}
+
+/* Hero */
+.hero{position:relative;height:clamp(560px,86vh,820px);overflow:hidden;background:#050606;isolation:isolate}
+.slide{position:absolute;inset:0;visibility:hidden}
+.slide.is-active,.slide.is-leaving{visibility:visible}
+.slide.is-active{z-index:2}
+.slide.is-leaving{z-index:3;pointer-events:none}
+.slide canvas{position:absolute;inset:0;width:100%;height:100%;display:block;transition:filter 1.2s cubic-bezier(.2,.7,.2,1),transform 1.4s cubic-bezier(.2,.7,.2,1),opacity .9s ease}
+.slide.is-entering canvas{filter:blur(26px) brightness(.6);transform:scale(1.14)}
+.slide.is-leaving canvas{opacity:0}
+.slide .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,6,6,.88) 0%,rgba(5,6,6,.55) 45%,rgba(5,6,6,.1) 100%),linear-gradient(0deg,rgba(5,6,6,.9) 0%,rgba(5,6,6,0) 45%)}
+.slide-copy{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:168px}
+.slide-copy .wrap{width:100%}
+.slide .label{display:block;margin-bottom:14px;transition:opacity .6s .35s,transform .6s .35s}
+.big{font-size:clamp(68px,11.5vw,176px);transform-origin:18% 55%;transition:transform 1.05s cubic-bezier(.7,0,.25,1),opacity 1.05s cubic-bezier(.7,0,.25,1),filter 1.05s;will-change:transform}
+.slide .sub{max-width:520px;color:#D7DDDB;font-size:17px;margin:18px 0 0;transition:opacity .6s .5s,transform .6s .5s}
+.slide.is-entering .label,.slide.is-entering .sub{opacity:0;transform:translateY(18px)}
+.slide.is-entering .big{opacity:0;transform:translateY(40px) scale(.96)}
+.slide.is-active .big{transition-delay:.2s}
+.slide.is-leaving .big{transform:scale(9);opacity:0;filter:blur(2px);transition-delay:0s}
+.slide.is-leaving .label,.slide.is-leaving .sub{opacity:0;transition-delay:0s;transition-duration:.3s}
+
+.hero-bar{position:absolute;left:0;right:0;bottom:0;z-index:5;padding-bottom:40px}
+.hero-bar .wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.hero h1{font:500 13px/1.5 var(--f-body);color:var(--niebla);max-width:420px;margin:0 0 16px;letter-spacing:.02em}
+.hero-ctas{display:flex;gap:12px;flex-wrap:wrap}
+.hero-ctrl{display:flex;align-items:center;gap:14px}
+.dots{display:flex;gap:8px}
+.dot{width:44px;height:44px;padding:0;background:none;border:0;cursor:pointer;display:flex;align-items:center}
+.dot span{display:block;width:100%;height:3px;background:rgba(242,244,243,.25);position:relative;overflow:hidden}
+.dot span::after{content:"";position:absolute;inset:0;background:var(--verde-luz);transform:scaleX(0);transform-origin:left}
+.dot[aria-current="true"] span::after{animation:fill var(--dur,6500ms) linear forwards}
+.hero.is-paused .dot[aria-current="true"] span::after{animation-play-state:paused}
+@keyframes fill{to{transform:scaleX(1)}}
+.round{width:44px;height:44px;border-radius:50%;border:1px solid rgba(242,244,243,.3);background:rgba(11,13,13,.4);color:var(--hueso);display:grid;place-items:center;cursor:pointer}
+.round:hover{border-color:var(--verde-luz);color:var(--verde-luz)}
+.round svg{width:18px;height:18px}
+.counter{font:400 22px/1 var(--f-display);letter-spacing:.06em;color:var(--niebla);min-width:52px;text-align:center}
+.counter b{color:var(--hueso);font-weight:400}
+
+/* Franja bajo el hero */
+.strip{display:grid;grid-template-columns:1fr 1.25fr 1.6fr}
+.strip>*{min-width:0}
+.strip-a{background:var(--hueso);color:#121615;padding:28px max(16px,env(safe-area-inset-left,0px)) 28px 32px;display:flex;flex-direction:column;justify-content:center}
+.strip-a .k{font:400 44px/0.9 var(--f-display);color:var(--verde)}
+.strip-a p{margin:8px 0 0;font-size:14px;line-height:1.5;color:#3d4644}
+.strip-b{position:relative;min-height:190px}
+.strip-b canvas{position:absolute;inset:0;width:100%;height:100%}
+.strip-b .cap{position:absolute;left:20px;bottom:18px;z-index:2;font:400 26px/1 var(--f-display);letter-spacing:.02em}
+.strip-c{background:var(--verde);padding:28px max(16px,env(safe-area-inset-right,0px)) 28px 36px;display:flex;flex-direction:column;justify-content:center}
+.strip-c h2{font:400 clamp(30px,3vw,40px)/.95 var(--f-display);margin:0;text-transform:uppercase}
+.strip-c p{margin:10px 0 0;font-size:15px;color:#E6F1EE;max-width:440px}
+.strip-c a{margin-top:14px;font-weight:600;font-size:14px;text-decoration:none;display:inline-flex;gap:8px;align-items:center}
+.strip-c a:hover{text-decoration:underline}
+
+/* Secciones */
+section.block{padding-block:clamp(72px,10vw,128px)}
+.split{display:grid;grid-template-columns:220px 1fr;gap:40px}
+.split>*{min-width:0}
+.split aside p{color:var(--niebla);font-size:14px;margin:12px 0 0;max-width:200px}
+.manifesto{font-size:clamp(44px,6.4vw,92px)}
+.manifesto-note{margin:28px 0 0;max-width:560px;color:var(--niebla);font-size:17px}
+
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:40px}
+.sec-head h2{font-size:clamp(44px,5.6vw,80px)}
+.sec-head p{max-width:420px;color:var(--niebla);margin:0}
+
+.services{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.svc{position:relative;background:var(--grafito);display:flex;flex-direction:column;min-width:0}
+.svc.wide{grid-column:1/-1;display:grid;grid-template-columns:1.35fr 1fr}
+.svc-media{position:relative;aspect-ratio:16/10;max-width:100%;overflow:hidden}
+.svc.wide .svc-media{aspect-ratio:auto;min-height:420px}
+.svc-media canvas{position:absolute;inset:0;width:100%;height:100%;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.svc:hover .svc-media canvas{transform:scale(1.04)}
+.svc-media .t{position:absolute;left:24px;bottom:20px;z-index:2;font-size:clamp(38px,4.2vw,60px)}
+.svc-media::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(11,13,13,.85),rgba(11,13,13,0) 55%);z-index:1}
+.svc-body{padding:28px 28px 32px;display:flex;flex-direction:column;gap:18px;flex:1}
+.svc-body p{margin:0;color:#C9D0CE}
+.chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.chips li{font-size:13px;padding:6px 10px;border:1px solid var(--acero);border-radius:999px;color:var(--hueso)}
+.svc-body .btn{align-self:flex-start;margin-top:auto}
+
+.why{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--acero);border-bottom:1px solid var(--acero)}
+.why>div{padding:32px 24px 36px;border-left:1px solid var(--acero);min-width:0}
+.why>div:first-child{border-left:0;padding-left:0}
+.why svg{width:30px;height:30px;color:var(--verde-luz)}
+.why h3{font:400 28px/1 var(--f-display);margin:18px 0 8px;letter-spacing:.02em;text-transform:uppercase}
+.why p{margin:0;color:var(--niebla);font-size:14.5px}
+
+.process{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:20px;counter-reset:p}
+.process li{counter-increment:p;padding-top:20px;border-top:2px solid var(--acero);min-width:0}
+.process li:first-child{border-color:var(--verde-luz)}
+.process li::before{content:"0" counter(p);font:400 18px/1 var(--f-display);color:var(--verde-luz);letter-spacing:.08em}
+.process h3{font:400 34px/1 var(--f-display);margin:12px 0 8px;text-transform:uppercase}
+.process p{margin:0;color:var(--niebla);font-size:14.5px}
+
+.about{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.about>*{min-width:0}
+.about-media{position:relative;aspect-ratio:4/3.2;max-width:100%;overflow:hidden}
+.about-media canvas{position:absolute;inset:0;width:100%;height:100%}
+.about h2{font-size:clamp(44px,5.4vw,76px);margin:14px 0 22px}
+.about p{color:#C9D0CE;margin:0 0 16px;max-width:520px}
+.about .btn{margin-top:12px}
+
+.contractor{background:var(--grafito);border-block:1px solid var(--acero)}
+.contractor .wrap{display:grid;grid-template-columns:auto 1fr auto;gap:32px;align-items:center;padding-block:40px}
+.contractor .ico{width:64px;height:64px;border-radius:50%;border:1.5px solid var(--verde);display:grid;place-items:center;color:var(--verde-luz)}
+.contractor .ico svg{width:28px;height:28px}
+.contractor h2{font:400 34px/1 var(--f-display);margin:0 0 6px;text-transform:uppercase}
+.contractor p{margin:0;color:var(--niebla);max-width:620px}
+
+.quote{display:grid;grid-template-columns:1fr 1.15fr;gap:56px}
+.quote>*{min-width:0}
+.quote h2{font-size:clamp(52px,6.4vw,96px);margin:14px 0 18px}
+.quote .lead{color:#C9D0CE;max-width:440px;margin:0 0 32px}
+.contact-list{list-style:none;padding:0;margin:0;display:grid;gap:18px}
+.contact-list li{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:center}
+.contact-list .ci{width:40px;height:40px;border-radius:50%;background:var(--grafito);display:grid;place-items:center;color:var(--verde-luz)}
+.contact-list svg{width:18px;height:18px}
+.contact-list small{display:block;color:var(--niebla);font-size:12.5px}
+.contact-list strong{font-weight:500}
+form.q{background:var(--grafito);padding:32px;display:grid;grid-template-columns:1fr 1fr;gap:18px 16px;align-content:start}
+.field{display:flex;flex-direction:column;gap:7px;min-width:0}
+.field.full{grid-column:1/-1}
+.field label,.field legend{font:500 13.5px/1.3 var(--f-body);color:var(--hueso)}
+.field .opt{color:var(--niebla);font-weight:400}
+.field input,.field select,.field textarea{font:400 16px/1.4 var(--f-body);color:var(--hueso);background:var(--negro);border:1px solid var(--acero);border-radius:4px;padding:12px 14px;min-height:48px;width:100%}
+.field textarea{min-height:96px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--verde-luz);box-shadow:0 0 0 3px rgba(95,196,168,.18)}
+.field .err{display:none;color:#FF8A7A;font-size:13px}
+.field.invalid input,.field.invalid select{border-color:#FF8A7A}
+.field.invalid .err{display:block}
+fieldset.field{border:0;padding:0;margin:0}
+.svc-pick{display:flex;flex-wrap:wrap;gap:8px;position:relative}
+.svc-pick input{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+.svc-pick label{font:500 14px/1 var(--f-body);padding:12px 14px;border:1px solid var(--acero);border-radius:999px;cursor:pointer;color:var(--niebla)}
+.svc-pick input:checked+label{border-color:var(--verde-luz);color:var(--hueso);background:rgba(95,196,168,.12)}
+.svc-pick input:focus-visible+label{outline:2px solid var(--ambar);outline-offset:2px}
+.consent{grid-column:1/-1;display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--niebla)}
+.consent input{width:18px;height:18px;margin-top:2px;accent-color:var(--verde-luz);flex:none}
+.form-foot{grid-column:1/-1;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.form-foot small{color:var(--niebla);font-size:13px}
+.done{grid-column:1/-1;display:none;gap:10px;padding:20px;border:1px solid var(--verde);background:rgba(58,122,104,.15);border-radius:4px}
+.done strong{font:400 28px/1 var(--f-display);text-transform:uppercase;letter-spacing:.02em}
+.done p{margin:0;color:#C9D0CE;font-size:14.5px}
+form.q.sent .done{display:grid}
+form.q.sent>.field,form.q.sent .consent,form.q.sent .form-foot{display:none}
+
+footer{border-top:1px solid var(--acero);padding-block:56px 32px;color:var(--niebla);font-size:14px}
+.foot{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:32px}
+.foot>*{min-width:0}
+.foot h3{font:600 12px/1 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--hueso);margin:6px 0 16px}
+.foot ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.foot a{text-decoration:none}
+.foot a:hover{color:var(--verde-luz)}
+.legal{margin-top:44px;padding-top:20px;border-top:1px solid var(--acero);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:12.5px}
+
+.mbar{display:none}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--hueso);color:#121615;padding:12px 18px;border-radius:4px;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:calc(100% - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* Responsive */
+@media (max-width:1080px){
+  .nav,.top-actions{display:none}
+  .menu-btn{display:grid;place-items:center}
+  .mobile-nav{position:fixed;inset:72px 0 0;top:calc(72px + env(safe-area-inset-top,0px));background:var(--negro);z-index:49;padding:24px var(--gutter-r) 24px var(--gutter-l);flex-direction:column;gap:6px}
+  .mobile-nav.open{display:flex}
+  .mobile-nav a{font:400 40px/1.1 var(--f-display);text-decoration:none;padding:8px 0;border-bottom:1px solid var(--acero)}
+  .mobile-nav .btn{font:600 16px/1 var(--f-body);margin-top:16px;border-bottom:0}
+  .why{grid-template-columns:1fr 1fr}
+  .why>div:nth-child(3){border-left:0;padding-left:0}
+  .why>div:nth-child(n+3){border-top:1px solid var(--acero)}
+  .process{grid-template-columns:1fr 1fr;row-gap:36px}
+  .foot{grid-template-columns:1fr 1fr}
+}
+@media (max-width:860px){
+  .strip{grid-template-columns:1fr}
+  .strip-a,.strip-c{padding-left:var(--gutter-l);padding-right:var(--gutter-r)}
+  .split{grid-template-columns:1fr;gap:20px}
+  .services{grid-template-columns:1fr}
+  .svc.wide{grid-template-columns:1fr}
+  .svc.wide .svc-media{min-height:0;aspect-ratio:16/10}
+  .about,.quote{grid-template-columns:1fr;gap:36px}
+  .contractor .wrap{grid-template-columns:1fr;gap:18px}
+  .slide-copy{padding-bottom:210px}
+}
+@media (max-width:560px){
+  body{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+  .logo span{display:none}
+  .hero{height:clamp(600px,92vh,760px)}
+  .slide .sub{font-size:15.5px}
+  .hero-ctas .btn{flex:1}
+  .hero-ctas{width:100%}
+  .hero-bar .wrap{flex-direction:column;align-items:stretch}
+  .hero-ctrl{justify-content:space-between}
+  .slide-copy{padding-bottom:250px}
+  .why,.process{grid-template-columns:1fr}
+  .why>div{border-left:0;padding-left:0;border-top:1px solid var(--acero)}
+  .why>div:first-child{border-top:0}
+  form.q{grid-template-columns:1fr;padding:22px}
+  .foot{grid-template-columns:1fr}
+  .mbar{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:70;background:rgba(11,13,13,.94);backdrop-filter:blur(8px);border-top:1px solid var(--acero);padding:10px var(--gutter-r) calc(10px + env(safe-area-inset-bottom,0px)) var(--gutter-l)}
+  .mbar .btn{min-height:48px}
+  .toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .slide canvas,.big,.slide .label,.slide .sub{transition:opacity .4s ease!important;filter:none!important;transform:none!important}
+  .slide.is-leaving .big{transform:none!important}
+  .dot[aria-current="true"] span::after{animation:none;transform:scaleX(1)}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Zm0 1.8a7.2 7.2 0 1 1-3.7 13.4l-.3-.2-2.7.7.7-2.6-.2-.3A7.2 7.2 0 0 1 12 4.8Zm-3 3.6c-.2 0-.5 0-.7.3-.3.3-1 1-1 2.3s1 2.7 1.1 2.9c.1.2 2 3.1 4.9 4.2 2.4.9 2.9.8 3.4.7.5-.1 1.7-.7 1.9-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.4l-1.9-.9c-.3-.1-.5-.1-.6.1-.2.3-.7.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.4.1-.6l.4-.5.3-.5v-.5l-.9-2.1c-.2-.5-.4-.5-.6-.5H9Z" fill="currentColor"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z M14 3v5h5 M10 13h6 M10 17h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><path d="M3 6h18v12H3z M3 7l9 6 9-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z M12 12.2a2.6 2.6 0 1 0 0-5.2 2.6 2.6 0 0 0 0 5.2Z" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#inicio" aria-label="OML Producciones, Backline y RF — inicio">
+      <svg viewBox="0 0 168 64" role="img" aria-hidden="true">
+        <path d="M28 6a26 26 0 1 0 22 40" fill="none" stroke="#3A7A68" stroke-width="6" stroke-linecap="butt"/>
+        <text x="18" y="44" font-family="Montserrat, 'Arial Black', sans-serif" font-weight="800" font-size="34" fill="#F2F4F3" letter-spacing="-1">OML</text>
+        <rect x="74" y="50" width="88" height="2.5" fill="#F2F4F3"/>
+      </svg>
+      <span>Producciones,<br>Backline y RF S.A.S.</span>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <a href="#inicio" aria-current="page">Inicio</a>
+      <a href="#servicios">Servicios</a>
+      <a href="#nosotros">Nosotros</a>
+      <a href="#" data-soon="Trabaja con nosotros">Trabaja con nosotros</a>
+    </nav>
+    <div class="top-actions">
+      <a class="portal-link" href="#" data-soon="El portal de pagos"><svg><use href="#i-doc"/></svg>Portal de pagos</a>
+      <a class="btn btn-cta" href="#cotizar">Cotizar evento</a>
+    </div>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mnav" aria-label="Abrir menú"><svg><use href="#i-menu"/></svg></button>
+  </div>
+</header>
+<nav class="mobile-nav" id="mnav" aria-label="Menú móvil">
+  <a href="#inicio">Inicio</a>
+  <a href="#servicios">Servicios</a>
+  <a href="#nosotros">Nosotros</a>
+  <a href="#" data-soon="Trabaja con nosotros">Trabaja con nosotros</a>
+  <a href="#" data-soon="El portal de pagos">Portal de pagos</a>
+  <a class="btn btn-cta" href="#cotizar">Cotizar evento</a>
+</nav>
+
+<main id="inicio">
+  <section class="hero" id="hero" aria-roledescription="carrusel" aria-label="Líneas de servicio">
+    <article class="slide is-active" aria-roledescription="diapositiva" aria-label="1 de 3">
+      <canvas data-scene="stage" data-seed="7" aria-hidden="true"></canvas>
+      <div class="shade"></div>
+      <span class="temp">Imagen temporal</span>
+      <div class="slide-copy"><div class="wrap">
+        <span class="label">Producción técnica de eventos</span>
+        <h2 class="display big">Producción<br>técnica</h2>
+        <p class="sub">Diseño, coordinación en sitio, montaje y soporte para conciertos, ferias, lanzamientos de marca y eventos corporativos.</p>
+      </div></div>
+    </article>
+    <article class="slide" aria-roledescription="diapositiva" aria-label="2 de 3">
+      <canvas data-scene="backline" data-seed="21" aria-hidden="true"></canvas>
+      <div class="shade"></div>
+      <span class="temp">Imagen temporal</span>
+      <div class="slide-copy"><div class="wrap">
+        <span class="label">Backline, sonido y RF</span>
+        <h2 class="display big">Backline,<br>sonido y RF</h2>
+        <p class="sub">Instrumentos, amplificación, monitoreo In-Ear, radiofrecuencia y microfonía con estándares de gira.</p>
+      </div></div>
+    </article>
+    <article class="slide" aria-roledescription="diapositiva" aria-label="3 de 3">
+      <canvas data-scene="led" data-seed="5" aria-hidden="true"></canvas>
+      <div class="shade"></div>
+      <span class="temp">Imagen temporal</span>
+      <div class="slide-copy"><div class="wrap">
+        <span class="label">Pantallas LED y CCTV broadcast</span>
+        <h2 class="display big">Pantallas LED<br>y broadcast</h2>
+        <p class="sub">Pantallas indoor y outdoor, realización multicámara en vivo, conmutación en tiempo real y grabación profesional.</p>
+      </div></div>
+    </article>
+
+    <div class="hero-bar"><div class="wrap">
+      <div>
+        <h1>Producción técnica integral, backline y soluciones audiovisuales para eventos de alto impacto. Bogotá, cobertura nacional.</h1>
+        <div class="hero-ctas">
+          <a class="btn btn-cta" href="#cotizar">Cotizar mi evento <svg><use href="#i-arrow"/></svg></a>
+          <a class="btn btn-line" href="#servicios">Ver servicios</a>
+        </div>
+      </div>
+      <div class="hero-ctrl">
+        <div class="dots" role="group" aria-label="Elegir diapositiva">
+          <button class="dot" aria-label="Producción técnica" aria-current="true"><span></span></button>
+          <button class="dot" aria-label="Backline, sonido y RF"><span></span></button>
+          <button class="dot" aria-label="Pantallas LED y broadcast"><span></span></button>
+        </div>
+        <span class="counter" aria-hidden="true"><b id="cnt">1</b>/3</span>
+        <button class="round" id="prev" aria-label="Anterior"><svg><use href="#i-left"/></svg></button>
+        <button class="round" id="next" aria-label="Siguiente"><svg><use href="#i-right"/></svg></button>
+        <button class="round" id="pause" aria-label="Pausar"><svg><use href="#i-pause"/></svg></button>
+      </div>
+    </div></div>
+  </section>
+
+  <div class="strip">
+    <div class="strip-a">
+      <span class="k">Bogotá</span>
+      <p>Sede principal y cobertura en todo el territorio nacional.</p>
+    </div>
+    <div class="strip-b">
+      <canvas data-scene="crowd" data-seed="13" aria-hidden="true"></canvas>
+      <span class="cap">Montaje · operación · desmontaje</span>
+      <span class="temp">Imagen temporal</span>
+    </div>
+    <div class="strip-c">
+      <h2>Certeza técnica de principio a fin</h2>
+      <p>Acompañamos a artistas, productoras, empresas e instituciones desde el diseño técnico hasta el último cable recogido.</p>
+      <a href="#proceso">Cómo trabajamos <svg width="16" height="16"><use href="#i-arrow"/></svg></a>
+    </div>
+  </div>
+
+  <section class="block">
+    <div class="wrap split">
+      <aside>
+        <span class="label">Nuestro enfoque</span>
+        <p>Equipos certificados, personal especializado y estricto cumplimiento normativo.</p>
+      </aside>
+      <div>
+        <p class="display manifesto">No solo alquilamos equipos. Garantizamos que tu evento <em>suene</em>, <em>se vea</em> y <em>opere</em> sin fallos.</p>
+        <p class="manifesto-note">Combinamos backline con estándares de gira, radiofrecuencia, pantallas LED y circuito cerrado broadcast con un equipo humano que conoce el escenario.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="servicios" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="label">Servicios</span>
+          <h2 class="display" style="margin-top:12px">Tres líneas,<br>un solo equipo técnico</h2>
+        </div>
+        <p>Contrata una línea o la producción completa. Cada servicio incluye personal operativo en sitio.</p>
+      </div>
+      <div class="services">
+        <article class="svc wide">
+          <div class="svc-media">
+            <canvas data-scene="stage" data-seed="31" aria-hidden="true"></canvas>
+            <h3 class="display t">Producción técnica</h3>
+            <span class="temp">Imagen temporal</span>
+          </div>
+          <div class="svc-body">
+            <p>Diseñamos la solución técnica de tu evento y la coordinamos en sitio: montaje, soporte integral durante el show y desmontaje.</p>
+            <ul class="chips"><li>Conciertos</li><li>Ferias</li><li>Lanzamientos de marca</li><li>Eventos corporativos</li><li>Eventos culturales</li></ul>
+            <a class="btn btn-cta" href="#cotizar" data-pick="produccion">Cotizar producción <svg><use href="#i-arrow"/></svg></a>
+          </div>
+        </article>
+        <article class="svc">
+          <div class="svc-media">
+            <canvas data-scene="backline" data-seed="44" aria-hidden="true"></canvas>
+            <h3 class="display t">Backline, sonido y RF</h3>
+            <span class="temp">Imagen temporal</span>
+          </div>
+          <div class="svc-body">
+            <p>Alquiler y provisión especializada con estándares de gira, listos para la prueba de sonido.</p>
+            <ul class="chips"><li>Instrumentos</li><li>Amplificación</li><li>In-Ear</li><li>Radiofrecuencia</li><li>Microfonía</li></ul>
+            <a class="btn btn-cta" href="#cotizar" data-pick="backline">Cotizar backline y RF <svg><use href="#i-arrow"/></svg></a>
+          </div>
+        </article>
+        <article class="svc">
+          <div class="svc-media">
+            <canvas data-scene="led" data-seed="12" aria-hidden="true"></canvas>
+            <h3 class="display t">LED y broadcast</h3>
+            <span class="temp">Imagen temporal</span>
+          </div>
+          <div class="svc-body">
+            <p>Pantallas de alta resolución integradas con realización multicámara en vivo y grabación profesional.</p>
+            <ul class="chips"><li>LED indoor</li><li>LED outdoor</li><li>Multicámara</li><li>Conmutación en vivo</li><li>Grabación</li></ul>
+            <a class="btn btn-cta" href="#cotizar" data-pick="led">Cotizar LED y broadcast <svg><use href="#i-arrow"/></svg></a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" style="padding-top:0">
+    <div class="wrap">
+      <div class="why">
+        <div>
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 3l11 4v8c0 7-5 12-11 14C10 27 5 22 5 15V7z"/><path d="M11 16l4 4 7-8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <h3>Equipos certificados</h3>
+          <p>Inventario revisado y actualizado de forma permanente.</p>
+        </div>
+        <div>
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="16" cy="11" r="5"/><path d="M6 28c1-6 5-9 10-9s9 3 10 9" stroke-linecap="round"/></svg>
+          <h3>Personal especializado</h3>
+          <p>Técnicos e ingenieros con experiencia en escenario y gira.</p>
+        </div>
+        <div>
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 4h11l5 5v19H9z"/><path d="M13 16h8M13 21h8M13 11h4" stroke-linecap="round"/></svg>
+          <h3>Cumplimiento normativo</h3>
+          <p>Montajes seguros y documentados, según la normativa vigente.</p>
+        </div>
+        <div>
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="16" cy="16" r="12"/><path d="M4 16h24M16 4c4 4 5 8 5 12s-1 8-5 12c-4-4-5-8-5-12s1-8 5-12z"/></svg>
+          <h3>Cobertura nacional</h3>
+          <p>Desde Bogotá llegamos a eventos en todo el país.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="proceso" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="label">Cómo trabajamos</span>
+          <h2 class="display" style="margin-top:12px">Del plano al último cable</h2>
+        </div>
+        <p>Un mismo equipo te acompaña en las cuatro etapas, así nada se pierde entre proveedores.</p>
+      </div>
+      <ol class="process">
+        <li><h3>Diseño técnico</h3><p>Entendemos el evento y definimos equipos, planos y personal.</p></li>
+        <li><h3>Montaje</h3><p>Instalamos y probamos cada sistema antes de abrir puertas.</p></li>
+        <li><h3>Operación en vivo</h3><p>Operamos sonido, RF, pantallas y cámaras durante el show.</p></li>
+        <li><h3>Desmontaje</h3><p>Retiramos todo de forma ordenada y segura.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block" id="nosotros" style="padding-top:0">
+    <div class="wrap about">
+      <div class="about-media">
+        <canvas data-scene="crew" data-seed="3" aria-hidden="true"></canvas>
+        <span class="temp">Imagen temporal</span>
+      </div>
+      <div>
+        <span class="label">Nosotros</span>
+        <h2 class="display">El aliado técnico detrás de cada escenario</h2>
+        <p>Somos especialistas en producción técnica y soluciones audiovisuales para eventos corporativos, culturales y espectáculos en vivo, con sede en Bogotá y cobertura nacional.</p>
+        <p>Trabajamos con rigor profesional y un trato cercano que dignifica la labor de quienes hacen posible cada show.</p>
+        <a class="btn btn-line" href="#" data-soon="La página Nosotros">Conocer a OML <svg><use href="#i-arrow"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="contractor" aria-labelledby="ctr-title">
+    <div class="wrap">
+      <div class="ico"><svg><use href="#i-doc"/></svg></div>
+      <div>
+        <h2 id="ctr-title">¿Trabajaste con nosotros en un evento?</h2>
+        <p>Radica tu cuenta de cobro y tus soportes en el portal de pagos. Si ya estás registrado, solo subes los documentos del periodo.</p>
+      </div>
+      <a class="btn btn-line" href="#" data-soon="El portal de pagos">Ir al portal de pagos <svg><use href="#i-arrow"/></svg></a>
+    </div>
+  </section>
+
+  <section class="block" id="cotizar">
+    <div class="wrap quote">
+      <div>
+        <span class="label">Cotización</span>
+        <h2 class="display">Cuéntanos<br>de tu <em>evento</em></h2>
+        <p class="lead">Déjanos los datos básicos y un productor te contacta con una propuesta técnica. Respondemos en menos de 24 horas hábiles.</p>
+        <ul class="contact-list">
+          <li><span class="ci"><svg><use href="#i-wa"/></svg></span><span><small>WhatsApp</small><strong>+57 300 000 0000</strong> <small>Número por confirmar</small></span></li>
+          <li><span class="ci"><svg><use href="#i-mail"/></svg></span><span><small>Correo</small><strong>contacto@omlproducciones.co</strong> <small>Correo por confirmar</small></span></li>
+          <li><span class="ci"><svg><use href="#i-pin"/></svg></span><span><small>Sede</small><strong>Bogotá, Colombia</strong> <small>Dirección por confirmar</small></span></li>
+        </ul>
+      </div>
+      <form class="q" id="qform" novalidate>
+        <div class="field">
+          <label for="q-name">Nombre</label>
+          <input id="q-name" name="nombre" autocomplete="name" required>
+          <span class="err">Escribe tu nombre.</span>
+        </div>
+        <div class="field">
+          <label for="q-company">Empresa <span class="opt">(opcional)</span></label>
+          <input id="q-company" name="empresa" autocomplete="organization">
+        </div>
+        <div class="field">
+          <label for="q-phone">Teléfono o WhatsApp</label>
+          <input id="q-phone" name="telefono" type="tel" inputmode="tel" autocomplete="tel" required>
+          <span class="err">Escribe un número de contacto.</span>
+        </div>
+        <div class="field">
+          <label for="q-city">Ciudad del evento</label>
+          <input id="q-city" name="ciudad" autocomplete="address-level2" placeholder="Ej. Bogotá">
+        </div>
+        <fieldset class="field full">
+          <legend>¿Qué necesitas? <span class="opt">Puedes elegir varios</span></legend>
+          <div class="svc-pick">
+            <input type="checkbox" id="s-produccion" name="servicio" value="produccion"><label for="s-produccion">Producción técnica</label>
+            <input type="checkbox" id="s-backline" name="servicio" value="backline"><label for="s-backline">Backline, sonido y RF</label>
+            <input type="checkbox" id="s-led" name="servicio" value="led"><label for="s-led">LED y broadcast</label>
+          </div>
+        </fieldset>
+        <div class="field">
+          <label for="q-date">Fecha del evento</label>
+          <input id="q-date" name="fecha" type="date">
+        </div>
+        <div class="field">
+          <label for="q-email">Correo <span class="opt">(opcional)</span></label>
+          <input id="q-email" name="correo" type="email" autocomplete="email">
+        </div>
+        <div class="field full">
+          <label for="q-msg">Cuéntanos más <span class="opt">(opcional)</span></label>
+          <textarea id="q-msg" name="mensaje" placeholder="Tipo de evento, número de asistentes, artistas, rider técnico…"></textarea>
+        </div>
+        <label class="consent"><input type="checkbox" id="q-ok" required> <span>Autorizo el tratamiento de mis datos según la política de privacidad de OML.</span></label>
+        <div class="form-foot">
+          <button class="btn btn-cta" type="submit">Enviar solicitud <svg><use href="#i-arrow"/></svg></button>
+          <small>Al enviar, un productor revisa tu solicitud.</small>
+        </div>
+        <div class="done" role="status">
+          <strong>Recibimos tu solicitud</strong>
+          <p>Te contactaremos en menos de 24 horas hábiles. Este es un prototipo: el envío real se conecta en la etapa de desarrollo.</p>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="logo" href="#inicio" aria-label="Volver al inicio">
+          <svg viewBox="0 0 168 64" aria-hidden="true" style="height:48px">
+            <path d="M28 6a26 26 0 1 0 22 40" fill="none" stroke="#3A7A68" stroke-width="6"/>
+            <text x="18" y="44" font-family="Montserrat, 'Arial Black', sans-serif" font-weight="800" font-size="34" fill="#F2F4F3" letter-spacing="-1">OML</text>
+            <rect x="74" y="50" width="88" height="2.5" fill="#F2F4F3"/>
+          </svg>
+        </a>
+        <p style="max-width:280px;margin-top:14px">Producción técnica, backline y soluciones audiovisuales para eventos en vivo.</p>
+      </div>
+      <div>
+        <h3>Sitio</h3>
+        <ul><li><a href="#inicio">Inicio</a></li><li><a href="#servicios">Servicios</a></li><li><a href="#nosotros">Nosotros</a></li><li><a href="#" data-soon="Trabaja con nosotros">Trabaja con nosotros</a></li></ul>
+      </div>
+      <div>
+        <h3>Contratistas</h3>
+        <ul><li><a href="#" data-soon="El portal de pagos">Portal de pagos</a></li><li><a href="#" data-soon="Las preguntas frecuentes">Preguntas frecuentes</a></li></ul>
+      </div>
+      <div>
+        <h3>Contacto</h3>
+        <ul><li>Bogotá, Colombia</li><li>WhatsApp por confirmar</li><li>Correo por confirmar</li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 OML Producciones, Backline y RF S.A.S.</span>
+      <a href="#" data-soon="La política de tratamiento de datos">Política de tratamiento de datos</a>
+    </div>
+  </div>
+</footer>
+
+<div class="mbar">
+  <a class="btn btn-line" href="#" data-soon="El número de WhatsApp"><svg><use href="#i-wa"/></svg>WhatsApp</a>
+  <a class="btn btn-cta" href="#cotizar">Cotizar</a>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  /* ---------- Escenas temporales dibujadas en canvas ---------- */
+  const C = { teal: [95,196,168], tealD: [58,122,104], amber: [245,165,36], white: [242,244,243] };
+  const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+
+  function beam(g, x, y, ang, len, spread, col, a) {
+    const x1 = x + Math.cos(ang - spread) * len, y1 = y + Math.sin(ang - spread) * len;
+    const x2 = x + Math.cos(ang + spread) * len, y2 = y + Math.sin(ang + spread) * len;
+    const gr = g.createLinearGradient(x, y, (x1 + x2) / 2, (y1 + y2) / 2);
+    gr.addColorStop(0, rgba(col, a)); gr.addColorStop(.55, rgba(col, a * .28)); gr.addColorStop(1, rgba(col, 0));
+    g.fillStyle = gr; g.beginPath(); g.moveTo(x, y); g.lineTo(x1, y1); g.lineTo(x2, y2); g.closePath(); g.fill();
+    const h = g.createRadialGradient(x, y, 0, x, y, 18); h.addColorStop(0, rgba(C.white, .95)); h.addColorStop(.3, rgba(col, .8)); h.addColorStop(1, rgba(col, 0));
+    g.fillStyle = h; g.beginPath(); g.arc(x, y, 18, 0, 7); g.fill();
+  }
+  function glow(g, x, y, r, col, a) { const h = g.createRadialGradient(x, y, 0, x, y, r); h.addColorStop(0, rgba(col, a)); h.addColorStop(1, rgba(col, 0)); g.fillStyle = h; g.fillRect(x - r, y - r, r * 2, r * 2); }
+  function truss(g, x0, x1, y, h) {
+    g.strokeStyle = 'rgba(160,170,168,.35)'; g.lineWidth = 1.2; g.beginPath();
+    g.moveTo(x0, y); g.lineTo(x1, y); g.moveTo(x0, y + h); g.lineTo(x1, y + h);
+    for (let x = x0, k = 0; x < x1; x += h, k++) { g.moveTo(x, k % 2 ? y : y + h); g.lineTo(x + h, k % 2 ? y + h : y); }
+    g.stroke();
+  }
+  function crowd(g, w, h, r, base, dens) {
+    g.fillStyle = '#030404';
+    for (let i = 0; i < dens; i++) {
+      const x = r() * w, s = (0.6 + r() * .7) * h * .045, y = base + r() * h * .08;
+      g.beginPath(); g.arc(x, y - s * 1.9, s * .8, 0, 7); g.fill();
+      g.fillRect(x - s * 1.25, y - s * 1.1, s * 2.5, h);
+      if (r() < .18) { g.save(); g.strokeStyle = '#030404'; g.lineWidth = s * .55; g.lineCap = 'round'; g.beginPath(); g.moveTo(x + s, y - s); g.lineTo(x + s * 1.6 + r() * s, y - s * 4.6); g.stroke(); g.restore(); }
+    }
+  }
+  function haze(g, w, h, r, col, n, a) { for (let i = 0; i < n; i++) glow(g, r() * w, r() * h * .8, (0.2 + r() * .4) * w, col, a * r()); }
+
+  const scenes = {
+    stage(g, w, h, r) {
+      g.fillStyle = '#040505'; g.fillRect(0, 0, w, h);
+      g.globalCompositeOperation = 'lighter';
+      haze(g, w, h, r, C.tealD, 6, .22);
+      const n = 9, y = h * .14;
+      for (let i = 0; i < n; i++) {
+        const x = w * (.12 + .76 * i / (n - 1)), col = i % 3 === 1 ? C.amber : C.teal;
+        const ang = Math.PI / 2 + (r() - .5) * 1.1;
+        beam(g, x, y, ang, h * 1.25, .045 + r() * .03, col, .5);
+      }
+      glow(g, w * .5, h * .62, w * .35, C.amber, .25);
+      g.globalCompositeOperation = 'source-over';
+      truss(g, w * .06, w * .94, h * .1, Math.max(10, h * .03));
+      g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(w * .18, h * .66, w * .64, h * .05);
+      crowd(g, w, h, r, h * .82, Math.round(w / 9));
+    },
+    backline(g, w, h, r) {
+      g.fillStyle = '#060606'; g.fillRect(0, 0, w, h);
+      g.globalCompositeOperation = 'lighter';
+      haze(g, w, h, r, C.amber, 4, .14);
+      for (let i = 0; i < 4; i++) beam(g, w * (.3 + .16 * i), -10, Math.PI / 2 + (i - 1.5) * .12, h * 1.1, .07, i % 2 ? C.teal : C.amber, .33);
+      g.globalCompositeOperation = 'source-over';
+      const fl = h * .8;
+      g.fillStyle = '#0e1111'; g.fillRect(0, fl, w, h - fl);
+      const amp = (x, ww, hh) => {
+        g.fillStyle = '#111414'; g.fillRect(x, fl - hh, ww, hh);
+        g.strokeStyle = 'rgba(95,196,168,.18)'; g.lineWidth = 1; g.strokeRect(x + .5, fl - hh + .5, ww - 1, hh - 1);
+        g.fillStyle = 'rgba(255,255,255,.05)';
+        for (let yy = fl - hh + 8; yy < fl - 6; yy += 5) g.fillRect(x + 6, yy, ww - 12, 1.5);
+        g.fillStyle = rgba(C.amber, .9); g.fillRect(x + ww - 14, fl - hh + 6, 4, 4);
+      };
+      const u = w / 20;
+      amp(u * 1.2, u * 2.6, u * 3.2); amp(u * 1.2, u * 2.6, u * 1.5 + u * 3.2 - u * 3.2); amp(u * 4.2, u * 2.2, u * 2.4);
+      amp(u * 15.6, u * 3, u * 3.6); amp(u * 13.3, u * 2, u * 1.8);
+      const dx = w * .52, dy = fl - u * .9;
+      g.strokeStyle = 'rgba(200,210,208,.4)'; g.lineWidth = 2;
+      g.fillStyle = '#121515';
+      g.beginPath(); g.ellipse(dx, dy, u * 1.5, u * 1.5, 0, 0, 7); g.fill(); g.stroke();
+      g.beginPath(); g.ellipse(dx - u * 2, dy - u * .6, u * .7, u * .45, 0, 0, 7); g.fill(); g.stroke();
+      g.beginPath(); g.ellipse(dx + u * 2.1, dy - u * .4, u * .9, u * .55, 0, 0, 7); g.fill(); g.stroke();
+      g.strokeStyle = rgba(C.amber, .55); g.lineWidth = 2.5;
+      g.beginPath(); g.ellipse(dx - u * 2.8, dy - u * 2.4, u * 1.2, u * .2, -.12, 0, 7); g.stroke();
+      g.beginPath(); g.ellipse(dx + u * 3, dy - u * 2.6, u * 1.3, u * .22, .1, 0, 7); g.stroke();
+      g.strokeStyle = 'rgba(200,210,208,.35)'; g.lineWidth = 2;
+      [[.3, 3.4], [.72, 3.8]].forEach(([p, hh]) => { const x = w * p; g.beginPath(); g.moveTo(x, fl); g.lineTo(x, fl - u * hh); g.lineTo(x + u * .9, fl - u * hh - u * .5); g.stroke(); g.fillStyle = '#222'; g.beginPath(); g.arc(x + u * .95, fl - u * hh - u * .52, u * .14, 0, 7); g.fill(); });
+      g.globalCompositeOperation = 'lighter'; glow(g, dx, fl, w * .3, C.amber, .16); g.globalCompositeOperation = 'source-over';
+    },
+    led(g, w, h, r) {
+      g.fillStyle = '#030404'; g.fillRect(0, 0, w, h);
+      const sx = w * .1, sy = h * .12, sw = w * .8, sh = h * .5, p = Math.max(5, Math.round(w / 150));
+      const ph = r() * 6;
+      for (let y = 0; y < sh; y += p) for (let x = 0; x < sw; x += p) {
+        const u = x / sw, v = y / sh;
+        const t = Math.sin(u * 7 + ph) * .5 + Math.cos(v * 5 - u * 3 + ph) * .5;
+        const m = Math.max(0, Math.min(1, .5 + t * .5));
+        const col = [0, 1, 2].map(k => Math.round(C.tealD[k] * (1 - m) + (m > .78 ? C.amber[k] : C.teal[k]) * m));
+        g.fillStyle = `rgb(${col[0]},${col[1]},${col[2]})`; g.globalAlpha = .55 + m * .45;
+        g.fillRect(sx + x, sy + y, p - 1, p - 1);
+      }
+      g.globalAlpha = 1;
+      g.globalCompositeOperation = 'lighter'; glow(g, w * .5, sy + sh * .6, w * .5, C.teal, .28); g.globalCompositeOperation = 'source-over';
+      g.fillStyle = '#0b0d0d'; g.fillRect(sx - 8, sy + sh, sw + 16, h * .02);
+      const gr = g.createLinearGradient(0, sy + sh, 0, h); gr.addColorStop(0, rgba(C.teal, .18)); gr.addColorStop(1, rgba(C.teal, 0));
+      g.fillStyle = gr; g.fillRect(sx, sy + sh + h * .02, sw, h * .2);
+      g.fillStyle = '#020303';
+      const cx = w * .8, cy = h * .76, s = Math.min(w, h) * .05;
+      g.fillRect(cx - s * 1.6, cy - s * .7, s * 2.6, s * 1.4); g.fillRect(cx + s, cy - s * .4, s * 1.2, s * .8);
+      g.fillRect(cx - s * .15, cy + s * .7, s * .3, h); g.strokeStyle = '#020303'; g.lineWidth = s * .2;
+      g.beginPath(); g.moveTo(cx, cy + s * 2); g.lineTo(cx - s * 2, h); g.moveTo(cx, cy + s * 2); g.lineTo(cx + s * 2, h); g.stroke();
+      crowd(g, w, h, r, h * .9, Math.round(w / 12));
+    },
+    crowd(g, w, h, r) {
+      g.fillStyle = '#050606'; g.fillRect(0, 0, w, h);
+      g.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 5; i++) beam(g, w * (.1 + .2 * i), -5, Math.PI / 2 + (r() - .5) * .9, h * 1.4, .05, i % 2 ? C.amber : C.teal, .45);
+      g.globalCompositeOperation = 'source-over';
+      crowd(g, w, h, r, h * .7, Math.round(w / 7));
+    },
+    crew(g, w, h, r) {
+      g.fillStyle = '#060707'; g.fillRect(0, 0, w, h);
+      g.globalCompositeOperation = 'lighter';
+      haze(g, w, h, r, C.tealD, 4, .25); beam(g, w * .72, -10, Math.PI / 2 + .25, h * 1.3, .1, C.amber, .4);
+      g.globalCompositeOperation = 'source-over';
+      truss(g, w * .1, w * .9, h * .22, h * .06);
+      g.strokeStyle = 'rgba(160,170,168,.35)'; g.lineWidth = 1.2;
+      [[.2], [.8]].forEach(([p]) => { g.beginPath(); g.moveTo(w * p, h * .28); g.lineTo(w * p, h); g.stroke(); });
+      const person = (x, s, arm) => {
+        g.fillStyle = '#020303'; const y = h * .92;
+        g.beginPath(); g.arc(x, y - s * 3.2, s * .45, 0, 7); g.fill();
+        g.fillRect(x - s * .6, y - s * 2.7, s * 1.2, s * 1.7); g.fillRect(x - s * .5, y - s * 1.05, s * .4, s * 1.1); g.fillRect(x + s * .1, y - s * 1.05, s * .4, s * 1.1);
+        g.strokeStyle = '#020303'; g.lineWidth = s * .32; g.lineCap = 'round'; g.beginPath(); g.moveTo(x + s * .5, y - s * 2.5); g.lineTo(x + s * 1.1, y - s * (arm ? 4.2 : 1.6)); g.stroke();
+      };
+      const s = h * .11; person(w * .35, s, true); person(w * .52, s * .95, false); person(w * .66, s * 1.02, true);
+      g.fillStyle = '#0f1212'; g.fillRect(w * .42, h * .82, w * .14, h * .1); g.strokeStyle = rgba(C.teal, .3); g.strokeRect(w * .42, h * .82, w * .14, h * .1);
+    }
+  };
+
+  const canvases = [...document.querySelectorAll('canvas[data-scene]')];
+  function draw(cv) {
+    const b = cv.getBoundingClientRect(); if (!b.width) return;
+    const d = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(b.width * d); cv.height = Math.round(b.height * d);
+    const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0);
+    scenes[cv.dataset.scene](g, b.width, b.height, rng(+cv.dataset.seed || 1));
+  }
+  const drawAll = () => canvases.forEach(draw);
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(drawAll, 150); });
+  drawAll();
+  if (document.fonts) document.fonts.ready.then(drawAll);
+
+  /* ---------- Hero: transición de tipografía en zoom ---------- */
+  const hero = document.getElementById('hero');
+  const slides = [...hero.querySelectorAll('.slide')];
+  const dots = [...hero.querySelectorAll('.dot')];
+  const cnt = document.getElementById('cnt'), pauseBtn = document.getElementById('pause');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const DUR = 6500; let i = 0, busy = false, timer, paused = false, hover = false;
+  hero.style.setProperty('--dur', DUR + 'ms');
+
+  function go(n) {
+    if (busy || n === i) return; busy = true;
+    const cur = slides[i], nx = slides[n];
+    cur.classList.remove('is-active'); cur.classList.add('is-leaving');
+    nx.classList.add('is-entering', 'is-active'); draw(nx.querySelector('canvas'));
+    void nx.offsetWidth;
+    setTimeout(() => nx.classList.remove('is-entering'), reduce ? 20 : 380);
+    dots.forEach((d, k) => d.setAttribute('aria-current', k === n ? 'true' : 'false'));
+    cnt.textContent = n + 1; i = n;
+    setTimeout(() => { cur.classList.remove('is-leaving'); busy = false; }, reduce ? 450 : 1150);
+    schedule();
+  }
+  function schedule() { clearTimeout(timer); if (!paused && !hover) timer = setTimeout(() => go((i + 1) % slides.length), DUR); }
+  dots.forEach((d, k) => d.addEventListener('click', () => go(k)));
+  document.getElementById('next').addEventListener('click', () => go((i + 1) % slides.length));
+  document.getElementById('prev').addEventListener('click', () => go((i + slides.length - 1) % slides.length));
+  pauseBtn.addEventListener('click', () => {
+    paused = !paused; hero.classList.toggle('is-paused', paused || hover);
+    pauseBtn.setAttribute('aria-label', paused ? 'Reproducir' : 'Pausar');
+    pauseBtn.querySelector('use').setAttribute('href', paused ? '#i-play' : '#i-pause');
+    schedule();
+  });
+  hero.addEventListener('mouseenter', () => { hover = true; hero.classList.add('is-paused'); clearTimeout(timer); });
+  hero.addEventListener('mouseleave', () => { hover = false; hero.classList.toggle('is-paused', paused); restartDot(); schedule(); });
+  function restartDot() { const s = dots[i].querySelector('span'); s.style.display = 'none'; void s.offsetWidth; s.style.display = ''; }
+  hero.addEventListener('keydown', e => { if (e.key === 'ArrowRight') go((i + 1) % slides.length); if (e.key === 'ArrowLeft') go((i + slides.length - 1) % slides.length); });
+  let tx = null; hero.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+  hero.addEventListener('touchend', e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) go(dx < 0 ? (i + 1) % slides.length : (i + slides.length - 1) % slides.length); tx = null; });
+  schedule();
+
+  /* ---------- Menú móvil ---------- */
+  const mb = document.getElementById('menuBtn'), mn = document.getElementById('mnav');
+  mb.addEventListener('click', () => { const o = mn.classList.toggle('open'); mb.setAttribute('aria-expanded', o); mb.setAttribute('aria-label', o ? 'Cerrar menú' : 'Abrir menú'); });
+  mn.addEventListener('click', e => { if (e.target.closest('a')) { mn.classList.remove('open'); mb.setAttribute('aria-expanded', 'false'); } });
+
+  /* ---------- Enlaces a páginas en diseño ---------- */
+  const toast = document.getElementById('toast'); let tt;
+  function say(msg) { toast.textContent = msg; toast.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('show'), 2600); }
+  document.addEventListener('click', e => { const a = e.target.closest('[data-soon]'); if (!a) return; e.preventDefault(); say(`${a.dataset.soon} llega en la próxima entrega de la propuesta.`); });
+
+  /* ---------- Cotizar: servicio preseleccionado ---------- */
+  document.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => {
+    const cb = document.getElementById('s-' + b.dataset.pick); if (cb) cb.checked = true;
+    setTimeout(() => document.getElementById('q-name').focus({ preventScroll: true }), 600);
+  }));
+
+  /* ---------- Formulario ---------- */
+  const f = document.getElementById('qform');
+  f.addEventListener('submit', e => {
+    e.preventDefault(); let first = null;
+    ['q-name', 'q-phone'].forEach(id => { const el = document.getElementById(id), box = el.closest('.field'); const bad = !el.value.trim(); box.classList.toggle('invalid', bad); if (bad && !first) first = el; });
+    const ok = document.getElementById('q-ok');
+    if (!ok.checked && !first) { say('Para enviar, autoriza el tratamiento de datos.'); ok.focus(); return; }
+    if (first) { first.focus(); return; }
+    f.classList.add('sent'); f.querySelector('.done').focus?.();
+  });
+  f.addEventListener('input', e => { const box = e.target.closest('.field.invalid'); if (box && e.target.value.trim()) box.classList.remove('invalid'); });
+})();
+</script>
