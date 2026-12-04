@@ -624,3 +624,26 @@ footer{border-top:1px solid var(--acero);padding-block:56px 32px;color:var(--nie
 .font-switch button{border:0;background:transparent;color:#121615;padding:9px 12px;border-radius:999px;cursor:pointer;font:600 12.5px/1 "Inter",system-ui,sans-serif}
 .font-switch button[aria-pressed="true"]{background:#121615;color:#fff}
 @media (max-width:560px){.font-switch{bottom:auto;top:calc(80px + env(safe-area-inset-top,0px));left:auto;right:max(16px,env(safe-area-inset-right,0px))}.font-switch span{display:none}}
+
+/* =========================================================
+   Videos verticales reales ("Desde el escenario")
+   ========================================================= */
+.reels-sec{padding-top:0}
+.reels-grid{display:grid;grid-template-columns:300px 1fr;gap:clamp(32px,5vw,64px);align-items:end}
+.reels-grid>*{min-width:0}
+.reels-copy h2{font-size:calc(clamp(44px,5vw,72px) * var(--ds,1));margin:14px 0 18px}
+.reels-copy p{color:var(--niebla);margin:0 0 20px}
+.reels{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.reels figure{margin:0;display:flex;flex-direction:column;gap:10px;min-width:0}
+.reels .ph{position:static;display:block;width:100%;aspect-ratio:9/16;max-width:100%;border-radius:6px;background:var(--grafito)}
+.reels figcaption{font:600 12px/1.2 var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--niebla)}
+video.ph{background:var(--grafito)}
+@media (max-width:860px){
+  .reels-grid{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .reels{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:70%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+  .reels figure{scroll-snap-align:start}
+}
+.strip-b::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,rgba(5,6,6,.85) 0%,rgba(5,6,6,0) 60%)}
+.strip-b .cap{text-shadow:0 1px 10px rgba(0,0,0,.6)}

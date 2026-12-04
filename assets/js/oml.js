@@ -120,6 +120,20 @@
     else { box.classList.remove('has-file'); if (name) name.textContent = name.dataset.empty || ''; }
   }));
 
+  /* ---------- Videos: se reproducen en silencio solo cuando están a la vista ---------- */
+  const vids = $$('video.vid');
+  if (vids.length) {
+    if (reduce || !('IntersectionObserver' in window)) {
+      vids.forEach(v => { v.controls = true; v.preload = 'metadata'; });
+    } else {
+      const vio = new IntersectionObserver(entries => entries.forEach(en => {
+        const v = en.target;
+        if (en.isIntersecting) { v.play().catch(() => {}); } else { v.pause(); }
+      }), { rootMargin: '120px 0px' });
+      vids.forEach(v => vio.observe(v));
+    }
+  }
+
   /* ---------- Pestañas de servicios: marca la sección visible ---------- */
   const tabs = $$('.subnav a[href^="#"]');
   if (tabs.length && 'IntersectionObserver' in window) {
