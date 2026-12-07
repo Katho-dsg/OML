@@ -9,8 +9,8 @@
   --ambar:#F5A524;      /* solo acción */
   --hueso:#F2F4F3;      /* texto */
   --niebla:#9AA5A2;     /* texto secundario */
-  --f-display:"Bebas Neue","Oswald","Arial Narrow",Impact,sans-serif;
-  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-display:"Montserrat","Arial Black",system-ui,sans-serif;
+  --f-body:"Montserrat",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --f-logo:"Montserrat","Arial Black",system-ui,sans-serif;
   --max:1240px;
   --gutter-l:max(16px, env(safe-area-inset-left, 0px));
@@ -610,20 +610,14 @@ footer{border-top:1px solid var(--acero);padding-block:56px 32px;color:var(--nie
 }
 
 /* =========================================================
-   Vista alternativa: todo en Montserrat
+   Tipografía: Montserrat en todo el sitio
    ========================================================= */
-.font-mont{--f-display:"Montserrat","Arial Black",system-ui,sans-serif;--f-body:"Montserrat",system-ui,-apple-system,"Segoe UI",sans-serif;--ds:.64;--dw:800;--dlh:1.14}
-.font-mont .display{font-weight:800;line-height:1.04;letter-spacing:-.025em}
-.font-mont .label{letter-spacing:.12em}
-.font-mont .big{line-height:1}
-.font-mont body,.font-mont{font-size:15.5px}
+:root{--f-display:"Montserrat","Arial Black",system-ui,sans-serif;--f-body:"Montserrat",system-ui,-apple-system,"Segoe UI",sans-serif;--ds:.64;--dw:800;--dlh:1.14}
+.display{font-weight:800;line-height:1.04;letter-spacing:-.025em}
+.label{letter-spacing:.12em}
+.big{line-height:1}
+body{font-size:15.5px}
 
-/* Selector de tipografía (solo para revisar la propuesta) */
-.font-switch{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:75;display:flex;align-items:center;gap:4px;padding:4px;border-radius:999px;background:rgba(242,244,243,.96);color:#121615;box-shadow:0 6px 24px rgba(0,0,0,.35);font:500 12.5px/1 "Inter",system-ui,sans-serif}
-.font-switch span{padding:0 8px 0 10px;color:#55605D}
-.font-switch button{border:0;background:transparent;color:#121615;padding:9px 12px;border-radius:999px;cursor:pointer;font:600 12.5px/1 "Inter",system-ui,sans-serif}
-.font-switch button[aria-pressed="true"]{background:#121615;color:#fff}
-@media (max-width:560px){.font-switch{bottom:auto;top:calc(80px + env(safe-area-inset-top,0px));left:auto;right:max(16px,env(safe-area-inset-right,0px))}.font-switch span{display:none}}
 
 /* =========================================================
    Videos verticales reales ("Desde el escenario")

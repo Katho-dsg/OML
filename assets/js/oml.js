@@ -17,20 +17,6 @@
     e.preventDefault(); say(`${a.dataset.soon} se define con la cliente en la siguiente etapa.`);
   });
 
-  /* ---------- Selector de tipografía (solo para revisar la propuesta) ---------- */
-  const root = document.documentElement;
-  const sw = document.createElement('div');
-  sw.className = 'font-switch'; sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', 'Tipografía de la propuesta');
-  sw.innerHTML = '<span>Tipografía</span><button type="button" data-f="actual">Actual</button><button type="button" data-f="montserrat">Montserrat</button>';
-  const paintSw = () => $$('button', sw).forEach(b => b.setAttribute('aria-pressed', String((b.dataset.f === 'montserrat') === root.classList.contains('font-mont'))));
-  sw.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
-    root.classList.toggle('font-mont', b.dataset.f === 'montserrat');
-    try { localStorage.setItem('oml-tipo', b.dataset.f); } catch (_) {}
-    paintSw();
-  });
-  document.body.appendChild(sw); paintSw();
-
   /* ---------- Menú móvil ---------- */
   const mb = $('#menuBtn'), mn = $('#mnav');
   if (mb && mn) {
