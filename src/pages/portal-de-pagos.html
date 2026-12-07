@@ -154,7 +154,7 @@
               </div>
             </div>
             <div class="wstep">
-              <p class="req-note">Los tres documentos y la autorización son obligatorios.</p>
+              <p class="req-note">Los tres documentos, los datos del RUT y la autorización son obligatorios.</p>
               <div class="stack">
                 <div class="field"><label for="r-f1">Cédula (ambas caras) <span class="req" aria-hidden="true">*</span></label>
                   <label class="file"><svg><use href="#i-up"/></svg><span><span class="file-name" data-empty="Sube un archivo o toma una foto">Sube un archivo o toma una foto</span><small>PDF, JPG o PNG · máx. 10 MB</small></span><input id="r-f1" type="file" accept=".pdf,image/*" required></label>
@@ -162,6 +162,20 @@
                 <div class="field"><label for="r-f2">RUT <span class="req" aria-hidden="true">*</span></label>
                   <label class="file"><svg><use href="#i-up"/></svg><span><span class="file-name" data-empty="Sube un archivo o toma una foto">Sube un archivo o toma una foto</span><small>PDF, JPG o PNG · máx. 10 MB</small></span><input id="r-f2" type="file" accept=".pdf,image/*" required></label>
                   <span class="err">Sube tu RUT.</span></div>
+                <div class="rut-box">
+                <div class="field"><label for="r-rut-date">Fecha de generación del RUT <span class="req" aria-hidden="true">*</span></label>
+                  <input id="r-rut-date" type="date" required>
+                  <span class="hint" id="r-rut-hint">Está al final del RUT, en "Fecha generación documento PDF". Debe tener menos de un año.</span>
+                  <span class="err">Escribe la fecha de generación del RUT.</span></div>
+                <fieldset class="field ciiu" id="r-ciiu-f">
+                  <legend>Actividades económicas registradas en el RUT <span class="req" aria-hidden="true">*</span><small class="legend-sub">Marca todas las que aparecen en tu RUT. Debe aparecer la 9007 o la 8299.</small></legend>
+                  <label class="opt-card"><input type="checkbox" name="r-ciiu" value="9007"><span><b>9007 · Actividades de espectáculos musicales en vivo</b><small>Incluye montaje y manejo de luces, sonido y escenografía. Exenta de ICA y no aplica retención en la fuente. Si aparece junto con la 8299, rige esta.</small></span><em class="badge">Recomendada</em></label>
+                  <label class="opt-card"><input type="checkbox" name="r-ciiu" value="8299"><span><b>8299 · Otras actividades de servicio de apoyo a las empresas</b><small>Tarifa general: a tus pagos se les aplica retención en la fuente.</small></span></label>
+                  <label class="opt-card"><input type="checkbox" name="r-ciiu" value="otra"><span><b>Otras actividades económicas</b><small>Márcala si tu RUT tiene actividades distintas a estas dos.</small></span></label>
+                  <span class="err">Marca las actividades económicas que aparecen en tu RUT.</span>
+                  <p class="ciiu-msg" id="r-ciiu-msg" hidden></p>
+                </fieldset>
+                </div>
                 <div class="field"><label for="r-f3">Certificación bancaria <span class="req" aria-hidden="true">*</span></label>
                   <label class="file"><svg><use href="#i-up"/></svg><span><span class="file-name" data-empty="Sube un archivo o toma una foto">Sube un archivo o toma una foto</span><small>PDF, JPG o PNG · máx. 10 MB</small></span><input id="r-f3" type="file" accept=".pdf,image/*" required></label>
                   <span class="err">Sube tu certificación bancaria.</span></div>
@@ -212,6 +226,32 @@
             <h3>Mis documentos fijos</h3>
             <p class="muted">Se adjuntan a todos tus cobros. Si alguno cambia o vence, actualízalo aquí.</p>
             <ul class="docs" id="docsList"></ul>
+            <form class="rut-update" id="rutForm" novalidate hidden>
+              <h4>Actualizar RUT</h4>
+              <div class="stack">
+                <div class="field"><label for="u-f2">Nuevo RUT <span class="req" aria-hidden="true">*</span></label>
+                  <label class="file"><svg><use href="#i-up"/></svg><span><span class="file-name" data-empty="Sube el RUT actualizado">Sube el RUT actualizado</span><small>PDF, JPG o PNG · máx. 10 MB</small></span><input id="u-f2" type="file" accept=".pdf,image/*" required></label>
+                  <span class="err">Sube tu RUT.</span></div>
+                <div class="rut-box">
+                <div class="field"><label for="u-rut-date">Fecha de generación del RUT <span class="req" aria-hidden="true">*</span></label>
+                  <input id="u-rut-date" type="date" required>
+                  <span class="hint" id="u-rut-hint">Está al final del RUT, en "Fecha generación documento PDF". Debe tener menos de un año.</span>
+                  <span class="err">Escribe la fecha de generación del RUT.</span></div>
+                <fieldset class="field ciiu" id="u-ciiu-f">
+                  <legend>Actividades económicas registradas en el RUT <span class="req" aria-hidden="true">*</span><small class="legend-sub">Marca todas las que aparecen en tu RUT. Debe aparecer la 9007 o la 8299.</small></legend>
+                  <label class="opt-card"><input type="checkbox" name="u-ciiu" value="9007"><span><b>9007 · Actividades de espectáculos musicales en vivo</b><small>Incluye montaje y manejo de luces, sonido y escenografía. Exenta de ICA y no aplica retención en la fuente. Si aparece junto con la 8299, rige esta.</small></span><em class="badge">Recomendada</em></label>
+                  <label class="opt-card"><input type="checkbox" name="u-ciiu" value="8299"><span><b>8299 · Otras actividades de servicio de apoyo a las empresas</b><small>Tarifa general: a tus pagos se les aplica retención en la fuente.</small></span></label>
+                  <label class="opt-card"><input type="checkbox" name="u-ciiu" value="otra"><span><b>Otras actividades económicas</b><small>Márcala si tu RUT tiene actividades distintas a estas dos.</small></span></label>
+                  <span class="err">Marca las actividades económicas que aparecen en tu RUT.</span>
+                  <p class="ciiu-msg" id="u-ciiu-msg" hidden></p>
+                </fieldset>
+                </div>
+              </div>
+              <div class="row-actions">
+                <button class="linkish" type="button" id="rutCancel">Cancelar</button>
+                <div class="right"><button class="btn btn-cta" type="submit">Guardar RUT</button></div>
+              </div>
+            </form>
           </div>
         </div>
       </div>
@@ -248,7 +288,7 @@
                 </div>
               </div>
               <div class="wstep">
-                <div class="fixed-ok"><svg><use href="#i-check"/></svg><span><b>Tus documentos fijos ya están cargados.</b> Cédula, RUT y certificación bancaria se adjuntan automáticamente a este cobro.</span></div>
+                <div class="fixed-ok" id="fixedBox"><svg><use href="#i-check"/></svg><span><b>Tus documentos fijos ya están cargados.</b> Cédula, RUT y certificación bancaria se adjuntan automáticamente a este cobro.</span></div>
                 <div class="stack">
                   <label class="toggle"><input type="checkbox" id="c-gen"><span><b>Generar mi cuenta de cobro automáticamente</b><small>La creamos en PDF con tus datos y los del paso 1. No tienes que hacerla a mano.</small></span></label>
                   <div class="field" id="ccField"><label for="c-f1">Cuenta de cobro <span class="req" aria-hidden="true">*</span></label>

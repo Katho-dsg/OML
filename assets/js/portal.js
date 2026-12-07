@@ -32,6 +32,68 @@
   const fdate = v => v ? new Date(v + 'T12:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
   const mask = m => m.slice(0, 2) + '•••••@' + m.split('@')[1];
 
+  /* ---------- RUT: vigencia de un año y actividad económica 9007 u 8299 ---------- */
+  const shift = (iso, days = 0, years = 0) => { const d = new Date(iso + 'T12:00:00'); d.setFullYear(d.getFullYear() + years); d.setDate(d.getDate() + days); return d.toISOString().slice(0, 10); };
+  const CIIU = {
+    '9007': { name: 'Actividades de espectáculos musicales en vivo', ret: false },
+    '8299': { name: 'Otras actividades de servicio de apoyo a las empresas', ret: true }
+  };
+  /* Regla: si aparece la 9007 rige la 9007 (no aplica retención), aunque también aparezca la 8299.
+     Si solo aparece la 8299 (con o sin otras), aplica retención. Sin ninguna de las dos, no se acepta. */
+  const ruling = acts => acts.includes('9007') ? '9007' : acts.includes('8299') ? '8299' : null;
+  const actsText = r => {
+    const list = (r.acts || [r.ciiu]).filter(a => CIIU[a]);
+    return list.length > 1 ? `Actividades ${list.join(' y ')} · rige la ${r.ciiu}` : `Actividad ${r.ciiu}`;
+  };
+  function rutMessage(acts) {
+    const r = ruling(acts);
+    if (!acts.length) return null;
+    if (!r) return ['err', 'Para trabajar con OML tu RUT debe tener la actividad 9007 (recomendada) o la 8299. Actualízalo en la DIAN y vuelve a subirlo.'];
+    if (r === '9007' && acts.includes('8299')) return ['ok', 'Tu RUT tiene las dos actividades. Rige la 9007, así que no se aplica retención en la fuente a tus pagos.'];
+    if (r === '9007') return ['ok', 'Rige la actividad 9007: no se aplica retención en la fuente a tus pagos.'];
+    return ['warn', 'Rige la actividad 8299: se aplica retención en la fuente a tus pagos. Si trabajas en espectáculos en vivo, te recomendamos agregar la 9007 en tu RUT.'];
+  }
+  function rutStatus(r) {
+    if (!r || !r.date || !CIIU[r.ciiu]) return { cls: 'err', label: 'Actualizar', ok: false };
+    const exp = shift(r.date, 0, 1), t = today();
+    if (t > exp) return { cls: 'err', label: 'Vencido', exp, ok: false };
+    if (shift(t, 30) > exp) return { cls: 'warn', label: 'Vence pronto', exp, ok: true };
+    return { cls: 'ok', label: 'Vigente', exp, ok: true };
+  }
+  function checkRut(p) {
+    const d = $(`#${p}-rut-date`), box = $(`#${p}-ciiu-f`);
+    const acts = $$(`input[name="${p}-ciiu"]:checked`).map(c => c.value), rule = ruling(acts);
+    let first = null;
+    if (!d.value) { setErr(d, ''); first = d; }
+    else if (d.value > today()) { setErr(d, 'La fecha no puede ser futura.'); first = d; }
+    else if (shift(d.value, 0, 1) < today()) { setErr(d, 'Tu RUT tiene más de un año. Descarga uno actualizado desde la DIAN y vuelve a subirlo.'); first = d; }
+    else setErr(d, null);
+    box.classList.toggle('invalid', !acts.length);
+    if (!rule) first = first || $('input', box);
+    if (first) { first.focus(); say(acts.length && !rule ? 'Tu RUT debe tener la actividad 9007 o la 8299.' : 'Revisa los datos del RUT.'); return null; }
+    return { date: d.value, ciiu: rule, acts: acts.filter(a => CIIU[a]) };
+  }
+  function bindRut(p) {
+    const d = $(`#${p}-rut-date`), hint = $(`#${p}-rut-hint`), msg = $(`#${p}-ciiu-msg`);
+    hint.dataset.base = hint.textContent;
+    d.max = today(); d.min = shift(today(), 0, -1);
+    d.addEventListener('change', () => {
+      const okDate = d.value && d.value <= today() && shift(d.value, 0, 1) >= today();
+      hint.textContent = okDate ? `Válido para OML hasta el ${fdate(shift(d.value, 0, 1))}.` : hint.dataset.base;
+      hint.classList.toggle('ok', !!okDate);
+    });
+    $$(`input[name="${p}-ciiu"]`).forEach(r => r.addEventListener('change', () => {
+      $(`#${p}-ciiu-f`).classList.remove('invalid');
+      const text = rutMessage($$(`input[name="${p}-ciiu"]:checked`).map(c => c.value));
+      msg.hidden = !text;
+      if (text) { msg.className = 'ciiu-msg ' + text[0]; msg.textContent = text[1]; }
+    }));
+  }
+  function resetRut(p) {
+    const hint = $(`#${p}-rut-hint`); hint.textContent = hint.dataset.base; hint.classList.remove('ok');
+    $(`#${p}-ciiu-msg`).hidden = true; $(`#${p}-ciiu-f`).classList.remove('invalid');
+  }
+
   /* ---------- Vistas por hash (#ingresar, #panel…) ---------- */
   function show() {
     let v = location.hash.slice(1);
@@ -136,7 +198,9 @@
 
   /* ---------- Registro ---------- */
   const reg = $('#regForm'); reg.dataset.final = 'Crear mi perfil';
+  let regRut = null;
   const regW = wizard(reg, (i, phase) => {
+    if (phase === 'leave' && i === 2) { regRut = checkRut('r'); if (!regRut) return false; }
     if (phase === 'leave' && i === 0) {
       const d = $('#r-doc'); d.value = digits(d.value);
       if (getUser(d.value)) { setErr(d, 'Ya existe un perfil con esta cédula. Usa la opción Ingresar.'); d.focus(); return false; }
@@ -147,11 +211,11 @@
       name: $('#r-name').value.trim(), doc: digits($('#r-doc').value), phone: $('#r-phone').value.trim(),
       email: $('#r-email').value.trim(), city: $('#r-city').value.trim(),
       bank: $('#r-bank').value, accType: $('#r-type').value, acc: '•••' + digits($('#r-acc').value).slice(-4),
-      docs: { cedula: { file: $('#r-f1').files[0].name, date: d }, rut: { file: $('#r-f2').files[0].name, date: d }, banco: { file: $('#r-f3').files[0].name, date: d } },
+      docs: { cedula: { file: $('#r-f1').files[0].name, date: d }, rut: { file: $('#r-f2').files[0].name, date: regRut.date, ciiu: regRut.ciiu, acts: regRut.acts, uploaded: d }, banco: { file: $('#r-f3').files[0].name, date: d } },
       claims: [], created: d
     };
     putUser(u); setSession(u);
-    reg.reset(); clearFiles(reg);
+    reg.reset(); clearFiles(reg); resetRut('r');
     location.hash = 'panel';
     say('Tu perfil quedó creado. Ya puedes radicar tu primer cobro.');
   });
@@ -177,6 +241,18 @@
     const list = $('#docsList'); list.innerHTML = '';
     [['cedula', 'Cédula'], ['rut', 'RUT'], ['banco', 'Certificación bancaria']].forEach(([key, label]) => {
       const doc = current.docs[key];
+      if (key === 'rut') {
+        const st = rutStatus(doc);
+        const li = document.createElement('li');
+        li.innerHTML = '<b>RUT</b><small></small><span class="pill"></span><button class="btn btn-line rut-btn" type="button">Actualizar RUT</button>';
+        $('small', li).textContent = CIIU[doc.ciiu]
+          ? `${actsText(doc)} · generado el ${fdate(doc.date)} · ${st.ok ? 'válido hasta' : 'venció el'} ${fdate(st.exp)}`
+          : 'Falta la fecha de generación y la actividad económica.';
+        const pill = $('.pill', li); pill.classList.add(st.cls); pill.textContent = st.label;
+        $('button', li).addEventListener('click', () => { const f = $('#rutForm'); li.appendChild(f); f.hidden = false; $('#u-f2').focus(); });
+        list.appendChild(li);
+        return;
+      }
       const li = document.createElement('li');
       li.innerHTML = `<b></b><small></small><span class="pill ok">Vigente</span>
         <label class="file inline-file"><svg><use href="#i-up"/></svg><span><span class="file-name" data-empty="Actualizar documento">Actualizar documento</span><small>PDF, JPG o PNG · máx. ${MAX_MB} MB</small></span><input type="file" accept=".pdf,image/*" aria-label="Actualizar ${label}"></label>`;
@@ -192,6 +268,19 @@
     });
   }
 
+  /* Actualizar RUT desde el panel */
+  const rutForm = $('#rutForm');
+  const closeRut = () => { rutForm.reset(); clearFiles(rutForm); resetRut('u'); rutForm.hidden = true; rutForm.closest('.p-card').appendChild(rutForm); };
+  $('#rutCancel').addEventListener('click', closeRut);
+  rutForm.addEventListener('submit', e => {
+    e.preventDefault();
+    if (!valid(rutForm)) return;
+    const r = checkRut('u'); if (!r) return;
+    current.docs.rut = { file: $('#u-f2').files[0].name, date: r.date, ciiu: r.ciiu, acts: r.acts, uploaded: today() };
+    putUser(current); closeRut(); renderPanel();
+    say('RUT actualizado.');
+  });
+
   /* ---------- Radicar ---------- */
   const rad = $('#radForm'); rad.dataset.final = 'Enviar cobro';
   const draftIds = ['c-ev', 'c-from', 'c-to', 'c-val', 'c-role', 'c-obs'];
@@ -206,6 +295,7 @@
   draftIds.forEach(id => $('#' + id).addEventListener('input', () => save(K.draft, Object.fromEntries(draftIds.map(k => [k, $('#' + k).value])))));
 
   const radW = wizard(rad, (i, phase) => {
+    if (phase === 'leave' && i === 1 && !rutStatus(current.docs.rut).ok) { say('Actualiza tu RUT en Mis documentos para poder radicar.'); return false; }
     if (phase === 'leave' && i === 0) {
       const from = $('#c-from').value, to = $('#c-to').value;
       if (to < from) { setErr($('#c-to'), 'La fecha final no puede ser anterior a la fecha de inicio.'); $('#c-to').focus(); return false; }
@@ -221,7 +311,8 @@
       ['Cuenta de cobro', $('#c-gen').checked ? 'Se genera automáticamente en PDF' : fileName('c-f1')],
       ['Planilla PILA', fileName('c-f2')],
       ['Informe de actividades', fileName('c-f3') || 'No adjunto'],
-      ['Documentos fijos', 'Cédula, RUT y certificación bancaria (ya cargados)']
+      ['Documentos fijos', 'Cédula, RUT y certificación bancaria (ya cargados)'],
+      ['Retención en la fuente', CIIU[current.docs.rut.ciiu].ret ? `Aplica (rige la actividad ${current.docs.rut.ciiu})` : `No aplica (rige la actividad ${current.docs.rut.ciiu})`]
     ];
     $('#sum').innerHTML = rows.map(() => '<li><span></span><b></b></li>').join('');
     $$('#sum li').forEach((li, k) => { $('span', li).textContent = rows[k][0]; $('b', li).textContent = rows[k][1]; });
@@ -245,10 +336,16 @@
     rad.reset(); clearFiles(rad);
     $('#c-f1').required = true; $('#c-f1').disabled = false; $('#ccField').style.opacity = 1;
     $('#c-from').max = $('#c-to').max = today();
+    const st = rutStatus(current && current.docs.rut), box = $('#fixedBox');
+    box.classList.toggle('bad', !st.ok);
+    $('span', box).innerHTML = st.ok
+      ? '<b>Tus documentos fijos ya están cargados.</b> Cédula, RUT y certificación bancaria se adjuntan automáticamente a este cobro.'
+      : '<b>Tu RUT está vencido o le falta información.</b> Actualízalo en <a href="#panel">Mis documentos</a> para poder radicar este cobro.';
     const d = load(K.draft, null);
     if (d && Object.values(d).some(Boolean)) { draftIds.forEach(k => { if (d[k]) $('#' + k).value = d[k]; }); say('Recuperamos el borrador que dejaste.'); }
     radW.reset();
   }
 
+  bindRut('r'); bindRut('u');
   show();
 })();
