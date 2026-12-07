@@ -8,6 +8,7 @@ el footer y los scripts comunes, y escribe el resultado en la raíz del reposito
 
 Uso: python3 tools/build.py
 """
+import hashlib
 import json
 import pathlib
 import re
@@ -26,10 +27,17 @@ HEAD = """<!doctype html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="assets/css/oml.css">
+<link rel="stylesheet" href="assets/css/oml.css?v={v:assets/css/oml.css}">
 </head>
 <body{body}>
 """
+
+
+def versioned(html):
+    """Cambia {v:ruta} por un código corto que cambia cada vez que el archivo cambia."""
+    def ver(m):
+        return hashlib.md5((ROOT / m.group(1)).read_bytes()).hexdigest()[:8]
+    return re.sub(r"\{v:([^}]+)\}", ver, html)
 
 
 def part(name):
@@ -51,10 +59,10 @@ def build(page):
         + header
         + main
         + part("footer.html")
-        + "".join(f'<script src="{s}"></script>\n' for s in scripts)
+        + "".join(f'<script src="{s}?v={{v:{s}}}"></script>\n' for s in scripts)
         + "</body>\n</html>\n"
     )
-    (ROOT / page.name).write_text(html, encoding="utf8")
+    (ROOT / page.name).write_text(versioned(html), encoding="utf8")
     return page.name
 
 

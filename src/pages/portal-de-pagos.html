@@ -1,6 +1,5 @@
 <!--{"title": "Portal de pagos — OML Producciones", "desc": "Radica tu cuenta de cobro y tus soportes, y sigue el estado de tu pago en un solo lugar.", "nav": "portal", "body": "portal-body", "scripts": ["assets/js/portal.js"]}-->
 <main id="contenido">
-  <div class="demo-bar"><span><b>Modo demostración.</b> Los datos son de ejemplo y nada se envía.</span><label class="free-toggle"><input type="checkbox" id="freeMode"><span class="sw" aria-hidden="true"></span><span>Navegar sin llenar datos</span></label></div>
 
   <!-- ===================== 1. INICIO / TUTORIAL ===================== -->
   <div class="pview on" data-view="inicio">
@@ -91,7 +90,7 @@
             <p class="sub">Escribe tu número de cédula y te enviamos un código de acceso a tu correo. No necesitas contraseña.</p>
             <form class="stack" id="loginA" novalidate>
               <div class="field">
-                <label for="l-doc">Número de cédula</label>
+                <label for="l-doc">Número de cédula <span class="req" aria-hidden="true">*</span></label>
                 <input id="l-doc" inputmode="numeric" autocomplete="off" placeholder="Ej. 1020304050" required>
                 <span class="err">Escribe tu número de cédula, solo números.</span>
               </div>
@@ -104,9 +103,9 @@
             <p class="sub">Enviamos un código de 6 dígitos <span id="mailTo">al correo que registraste</span>. Vence en 10 minutos.</p>
             <form class="stack" id="loginB" novalidate>
               <div class="field">
-                <label for="l-code">Código de acceso</label>
+                <label for="l-code">Código de acceso <span class="req" aria-hidden="true">*</span></label>
                 <input id="l-code" class="code-in" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required>
-                <span class="hint">En la demostración puedes escribir cualquier código o dejarlo vacío.</span>
+                <span class="hint">Esta versión de prueba todavía no envía correos: escribe cualquier código de 6 dígitos.</span>
                 <span class="err">El código tiene 6 dígitos.</span>
               </div>
               <button class="btn btn-cta" type="submit">Ingresar <svg><use href="#i-arrow"/></svg></button>
@@ -135,33 +134,35 @@
             <div class="wstep on">
               <p class="req-note">Los campos marcados con <span class="req" aria-hidden="true">*</span> son obligatorios.</p>
               <div class="grid2">
-                <div class="field full"><label for="r-name">Nombre completo <span class="req" aria-hidden="true">*</span></label><input id="r-name" autocomplete="name" required data-always><span class="err">Escribe tu nombre completo.</span></div>
-                <div class="field"><label for="r-doc">Número de cédula <span class="req" aria-hidden="true">*</span></label><input id="r-doc" inputmode="numeric" required data-always><span class="err">Escribe tu cédula.</span></div>
-                <div class="field"><label for="r-phone">Celular <span class="req" aria-hidden="true">*</span></label><input id="r-phone" type="tel" inputmode="tel" autocomplete="tel" required data-always><span class="err">Escribe tu celular.</span></div>
-                <div class="field"><label for="r-email">Correo <span class="req" aria-hidden="true">*</span></label><input id="r-email" type="email" autocomplete="email" required data-always><span class="hint">Aquí te llegan los códigos y confirmaciones.</span><span class="err">Escribe un correo válido.</span></div>
-                <div class="field"><label for="r-city">Ciudad <span class="req" aria-hidden="true">*</span></label><input id="r-city" autocomplete="address-level2" required data-always><span class="err">Escribe tu ciudad.</span></div>
+                <div class="field full"><label for="r-name">Nombre completo <span class="req" aria-hidden="true">*</span></label><input id="r-name" autocomplete="name" required><span class="err">Escribe tu nombre completo.</span></div>
+                <div class="field"><label for="r-doc">Número de cédula <span class="req" aria-hidden="true">*</span></label><input id="r-doc" inputmode="numeric" required data-digits="6" data-digits-msg="La cédula debe tener al menos 6 números."><span class="err">Escribe tu cédula.</span></div>
+                <div class="field"><label for="r-phone">Celular <span class="req" aria-hidden="true">*</span></label><input id="r-phone" type="tel" inputmode="tel" autocomplete="tel" required data-digits="10" data-digits-msg="El celular debe tener 10 números."><span class="err">Escribe tu celular.</span></div>
+                <div class="field"><label for="r-email">Correo <span class="req" aria-hidden="true">*</span></label><input id="r-email" type="email" autocomplete="email" required><span class="hint">Aquí te llegan los códigos y confirmaciones.</span><span class="err">Escribe un correo válido.</span></div>
+                <div class="field"><label for="r-city">Ciudad <span class="req" aria-hidden="true">*</span></label><input id="r-city" autocomplete="address-level2" required><span class="err">Escribe tu ciudad.</span></div>
               </div>
             </div>
             <div class="wstep">
+              <p class="req-note">Los campos marcados con <span class="req" aria-hidden="true">*</span> son obligatorios.</p>
               <div class="grid2">
-                <div class="field"><label for="r-bank">Banco</label>
+                <div class="field"><label for="r-bank">Banco <span class="req" aria-hidden="true">*</span></label>
                   <select id="r-bank" required><option value="">Elige tu banco</option><option>Bancolombia</option><option>Banco de Bogotá</option><option>Davivienda</option><option>BBVA</option><option>Banco de Occidente</option><option>Banco Popular</option><option>Nequi</option><option>Daviplata</option><option>Otro</option></select>
                   <span class="err">Elige tu banco.</span></div>
-                <div class="field"><label for="r-type">Tipo de cuenta</label>
+                <div class="field"><label for="r-type">Tipo de cuenta <span class="req" aria-hidden="true">*</span></label>
                   <select id="r-type" required><option value="">Elige una opción</option><option>Ahorros</option><option>Corriente</option></select>
                   <span class="err">Elige el tipo de cuenta.</span></div>
-                <div class="field full"><label for="r-acc">Número de cuenta</label><input id="r-acc" inputmode="numeric" required><span class="hint">Debe coincidir con tu certificación bancaria.</span><span class="err">Escribe el número de cuenta.</span></div>
+                <div class="field full"><label for="r-acc">Número de cuenta <span class="req" aria-hidden="true">*</span></label><input id="r-acc" inputmode="numeric" required data-digits="6" data-digits-msg="El número de cuenta debe tener al menos 6 números."><span class="hint">Debe coincidir con tu certificación bancaria.</span><span class="err">Escribe el número de cuenta.</span></div>
               </div>
             </div>
             <div class="wstep">
+              <p class="req-note">Los tres documentos y la autorización son obligatorios.</p>
               <div class="stack">
-                <div class="field"><label for="r-f1">Cédula (ambas caras)</label>
+                <div class="field"><label for="r-f1">Cédula (ambas caras) <span class="req" aria-hidden="true">*</span></label>
                   <label class="file"><svg><use href="#i-up"/></svg><span><span class="file-name" data-empty="Sube un archivo o toma una foto">Sube un archivo o toma una foto</span><small>PDF, JPG o PNG · máx. 10 MB</small></span><input id="r-f1" type="file" accept=".pdf,image/*" required></label>
                   <span class="err">Sube tu cédula.</span></div>
-                <div class="field"><label for="r-f2">RUT</label>
+                <div class="field"><label for="r-f2">RUT <span class="req" aria-hidden="true">*</span></label>
                   <label class="file"><svg><use href="#i-up"/></svg><span><span class="file-name" data-empty="Sube un archivo o toma una foto">Sube un archivo o toma una foto</span><small>PDF, JPG o PNG · máx. 10 MB</small></span><input id="r-f2" type="file" accept=".pdf,image/*" required></label>
                   <span class="err">Sube tu RUT.</span></div>
-                <div class="field"><label for="r-f3">Certificación bancaria</label>
+                <div class="field"><label for="r-f3">Certificación bancaria <span class="req" aria-hidden="true">*</span></label>
                   <label class="file"><svg><use href="#i-up"/></svg><span><span class="file-name" data-empty="Sube un archivo o toma una foto">Sube un archivo o toma una foto</span><small>PDF, JPG o PNG · máx. 10 MB</small></span><input id="r-f3" type="file" accept=".pdf,image/*" required></label>
                   <span class="err">Sube tu certificación bancaria.</span></div>
                 <label class="consent"><input type="checkbox" id="r-ok" required> <span>Autorizo a OML el tratamiento de mis datos personales y bancarios para gestionar mis pagos, según la Ley 1581 de 2012.</span></label>
@@ -184,8 +185,8 @@
         <div class="dash-head">
           <div>
             <span class="label">Mi portal</span>
-            <h1>Hola, <span id="uName">Carlos</span></h1>
-            <p id="uSub">Datos de ejemplo para el prototipo.</p>
+            <h1>Hola, <span id="uName"></span></h1>
+            <p id="uSub"></p>
           </div>
           <a class="linkish" href="#inicio" id="logout">Cerrar sesión</a>
         </div>
@@ -202,28 +203,15 @@
               <div class="tbl-wrap">
                 <table class="tbl">
                   <thead><tr><th>Radicado</th><th>Evento</th><th>Fecha</th><th>Valor</th><th>Estado</th></tr></thead>
-                  <tbody id="claims">
-                    <tr><td class="rad">OML-2026-0161</td><td>Evento corporativo · Bogotá</td><td class="num">24 nov 2026</td><td class="num">$ 850.000</td><td><span class="pill info">Radicado</span></td></tr>
-                    <tr><td class="rad">OML-2026-0156</td><td>Concierto · Medellín</td><td class="num">15 nov 2026</td><td class="num">$ 1.200.000</td><td><span class="pill warn">En revisión</span></td></tr>
-                    <tr><td class="rad">OML-2026-0149</td><td>Lanzamiento de marca · Bogotá</td><td class="num">3 nov 2026</td><td class="num">$ 640.000</td><td><span class="pill brand">Aprobado</span></td></tr>
-                    <tr><td class="rad">OML-2026-0142</td><td>Festival · Cali</td><td class="num">20 oct 2026</td><td class="num">$ 1.450.000</td><td><span class="pill ok">Pagado</span></td></tr>
-                  </tbody>
+                  <tbody id="claims"></tbody>
                 </table>
               </div>
             </div>
           </div>
           <div class="p-card">
             <h3>Mis documentos fijos</h3>
-            <p class="muted">Se usan en todos tus cobros.</p>
-            <ul class="docs">
-              <li><b>Cédula</b><small>Cargada el 12 mar 2026</small><span class="pill ok">Vigente</span></li>
-              <li><b>RUT</b><small>Actualizado el 12 mar 2026</small><span class="pill ok">Vigente</span></li>
-              <li id="bankDoc"><b>Certificación bancaria</b><small id="bankTxt">Venció el 12 jun 2026</small><span class="pill err" id="bankPill">Vencida</span>
-                <div class="inline-up on" id="bankUp">
-                  <label class="file"><svg><use href="#i-up"/></svg><span><span class="file-name" data-empty="Sube la nueva certificación">Sube la nueva certificación</span><small>PDF, JPG o PNG · máx. 10 MB</small></span><input id="bankFile" type="file" accept=".pdf,image/*"></label>
-                </div>
-              </li>
-            </ul>
+            <p class="muted">Se adjuntan a todos tus cobros. Si alguno cambia o vence, actualízalo aquí.</p>
+            <ul class="docs" id="docsList"></ul>
           </div>
         </div>
       </div>
@@ -246,14 +234,15 @@
                 <li><b>Paso 3</b>Revisar y enviar</li>
               </ol>
               <div class="wstep on">
+                <p class="req-note">Los campos marcados con <span class="req" aria-hidden="true">*</span> son obligatorios.</p>
                 <div class="grid2">
-                  <div class="field full"><label for="c-ev">Evento o proyecto</label>
+                  <div class="field full"><label for="c-ev">Evento o proyecto <span class="req" aria-hidden="true">*</span></label>
                     <select id="c-ev" required><option value="">Elige el evento</option><option>Concierto · Bogotá · 28 nov 2026</option><option>Evento corporativo · Bogotá · 26 nov 2026</option><option>Feria · Barranquilla · 22 nov 2026</option><option>Otro (lo explico en observaciones)</option></select>
                     <span class="hint">Aparecen los eventos en los que OML te registró.</span>
                     <span class="err">Elige el evento que vas a cobrar.</span></div>
-                  <div class="field"><label for="c-from">Desde</label><input id="c-from" type="date" required><span class="err">Elige la fecha de inicio.</span></div>
-                  <div class="field"><label for="c-to">Hasta</label><input id="c-to" type="date" required><span class="err">Elige la fecha final.</span></div>
-                  <div class="field"><label for="c-val">Valor a cobrar (COP)</label><input id="c-val" inputmode="numeric" placeholder="$ 0" required><span class="err">Escribe el valor a cobrar.</span></div>
+                  <div class="field"><label for="c-from">Desde <span class="req" aria-hidden="true">*</span></label><input id="c-from" type="date" required><span class="err">Elige la fecha de inicio.</span></div>
+                  <div class="field"><label for="c-to">Hasta <span class="req" aria-hidden="true">*</span></label><input id="c-to" type="date" required><span class="err">Elige la fecha final.</span></div>
+                  <div class="field"><label for="c-val">Valor a cobrar (COP) <span class="req" aria-hidden="true">*</span></label><input id="c-val" inputmode="numeric" placeholder="$ 0" required><span class="err">Escribe el valor a cobrar.</span></div>
                   <div class="field"><label for="c-role">Rol en el evento</label><input id="c-role" placeholder="Ej. Técnico de RF"></div>
                   <div class="field full"><label for="c-obs">Observaciones <span class="opt">(opcional)</span></label><textarea id="c-obs" placeholder="Horas extra, viáticos acordados u otra información para contabilidad."></textarea></div>
                 </div>
@@ -262,10 +251,10 @@
                 <div class="fixed-ok"><svg><use href="#i-check"/></svg><span><b>Tus documentos fijos ya están cargados.</b> Cédula, RUT y certificación bancaria se adjuntan automáticamente a este cobro.</span></div>
                 <div class="stack">
                   <label class="toggle"><input type="checkbox" id="c-gen"><span><b>Generar mi cuenta de cobro automáticamente</b><small>La creamos en PDF con tus datos y los del paso 1. No tienes que hacerla a mano.</small></span></label>
-                  <div class="field" id="ccField"><label for="c-f1">Cuenta de cobro</label>
+                  <div class="field" id="ccField"><label for="c-f1">Cuenta de cobro <span class="req" aria-hidden="true">*</span></label>
                     <label class="file"><svg><use href="#i-up"/></svg><span><span class="file-name" data-empty="Sube un archivo o toma una foto">Sube un archivo o toma una foto</span><small>PDF, JPG o PNG · máx. 10 MB</small></span><input id="c-f1" type="file" accept=".pdf,image/*" required></label>
                     <span class="err">Sube tu cuenta de cobro o marca la opción para generarla.</span></div>
-                  <div class="field"><label for="c-f2">Planilla de seguridad social (PILA) del periodo</label>
+                  <div class="field"><label for="c-f2">Planilla de seguridad social (PILA) del periodo <span class="req" aria-hidden="true">*</span></label>
                     <label class="file"><svg><use href="#i-up"/></svg><span><span class="file-name" data-empty="Sube un archivo o toma una foto">Sube un archivo o toma una foto</span><small>PDF, JPG o PNG · máx. 10 MB</small></span><input id="c-f2" type="file" accept=".pdf,image/*" required></label>
                     <span class="err">Sube la planilla del periodo que cobras.</span></div>
                   <div class="field"><label for="c-f3">Informe de actividades <span class="opt">(solo si OML lo pidió)</span></label>
@@ -285,7 +274,7 @@
           <div id="radDone" class="success" hidden>
             <div class="big-check"><svg><use href="#i-check"/></svg></div>
             <h2>Cobro radicado</h2>
-            <p class="sub" style="margin-bottom:6px">Este es tu número de radicado. Te enviamos la confirmación a tu correo.</p>
+            <p class="sub" style="margin-bottom:6px">Este es tu número de radicado. Te enviamos la confirmación a <b id="radMail"></b>.</p>
             <div class="rad-num" id="radNum">OML-2026-0168</div>
             <ol class="track">
               <li class="cur">Radicado</li><li>En revisión</li><li>Aprobado</li><li>Pagado</li>

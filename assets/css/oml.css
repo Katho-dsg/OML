@@ -450,8 +450,6 @@ footer{border-top:1px solid var(--acero);padding-block:56px 32px;color:var(--nie
    Portal de pagos (prototipo)
    ========================================================= */
 .portal-body{--p-bg:#F4F6F5;--p-card:#FFFFFF;--p-ink:#121615;--p-mute:#55605D;--p-line:#DCE1DF;--p-brand:#2F6B5A;--p-ok:#1E8E5A;--p-warn:#B7791F;--p-err:#D64545}
-.demo-bar{background:#1d2422;color:#C9D0CE;font-size:13px;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--acero);display:flex;justify-content:center;align-items:center;gap:10px 24px;flex-wrap:wrap;text-align:center}
-.demo-bar b{color:var(--ambar);font-weight:600}
 .pview{display:none}
 .pview.on{display:block}
 .p-hero{background:var(--negro);border-bottom:1px solid var(--acero)}
@@ -646,11 +644,8 @@ video.ph{background:var(--grafito)}
 .req{color:#D64545;font-weight:700;margin-left:2px}
 .req-note{font-size:13.5px;color:var(--p-mute);margin:0 0 18px}
 
-/* Interruptor temporal del portal */
-.free-toggle{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;color:#F2F4F3}
-.free-toggle input{position:absolute;opacity:0;width:1px;height:1px}
-.free-toggle .sw{width:34px;height:20px;border-radius:999px;background:#3a4442;position:relative;transition:background .2s;flex:none}
-.free-toggle .sw::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s}
-.free-toggle input:checked+.sw{background:var(--ambar)}
-.free-toggle input:checked+.sw::after{transform:translateX(14px)}
-.free-toggle input:focus-visible+.sw{outline:2px solid var(--ambar);outline-offset:2px}
+
+/* Panel: documentos con opción de actualizar */
+.docs .inline-file{grid-column:1/-1;margin-top:6px;padding:10px 12px;min-height:0}
+.docs .inline-file .file-name{font-size:13.5px}
+.tbl td.empty{color:var(--p-mute);padding:18px 0}
