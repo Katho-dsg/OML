@@ -25,8 +25,23 @@
   }
   window.addEventListener('hashchange', show);
 
+  /* ---------- Interruptor temporal: navegar sin llenar datos (solo para revisar la propuesta) ---------- */
+  let FREE = false;
+  try { FREE = localStorage.getItem('oml-portal-libre') === '1'; } catch (_) {}
+  const freeBox = $('#freeMode');
+  if (freeBox) {
+    freeBox.checked = FREE;
+    freeBox.addEventListener('change', () => {
+      FREE = freeBox.checked;
+      try { localStorage.setItem('oml-portal-libre', FREE ? '1' : '0'); } catch (_) {}
+      $$('.field.invalid').forEach(f => f.classList.remove('invalid'));
+      say(FREE ? 'Puedes avanzar sin llenar los datos.' : 'Los campos obligatorios vuelven a pedirse.');
+    });
+  }
+
   /* ---------- Validación de un bloque de campos ---------- */
   function valid(scope) {
+    if (FREE) return true;
     let first = null;
     // En modo demostración solo se validan los campos marcados como siempre obligatorios
     $$(DEMO ? '[required][data-always]' : '[required]', scope).forEach(el => {
