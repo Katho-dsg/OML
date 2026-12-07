@@ -27,9 +27,9 @@
 
   /* ---------- Validación de un bloque de campos ---------- */
   function valid(scope) {
-    if (DEMO) return true;
     let first = null;
-    $$('[required]', scope).forEach(el => {
+    // En modo demostración solo se validan los campos marcados como siempre obligatorios
+    $$(DEMO ? '[required][data-always]' : '[required]', scope).forEach(el => {
       if (el.closest('[hidden]') || el.disabled) return;
       if (el.type === 'checkbox') return;
       const bad = el.type === 'file' ? !el.files.length
@@ -38,7 +38,8 @@
       el.closest('.field')?.classList.toggle('invalid', bad);
       if (bad && !first) first = el;
     });
-    if (first) { first.focus(); return false; }
+    if (first) { first.focus(); say('Completa los campos obligatorios para continuar.'); return false; }
+    if (DEMO) return true;
     const ok = $$('input[type=checkbox][required]', scope).find(c => !c.checked);
     if (ok) { say('Marca la casilla de confirmación para continuar.'); ok.focus(); return false; }
     return true;

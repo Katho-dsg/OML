@@ -641,3 +641,7 @@ video.ph{background:var(--grafito)}
 }
 .strip-b::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,rgba(5,6,6,.85) 0%,rgba(5,6,6,0) 60%)}
 .strip-b .cap{text-shadow:0 1px 10px rgba(0,0,0,.6)}
+
+/* Campos obligatorios */
+.req{color:#D64545;font-weight:700;margin-left:2px}
+.req-note{font-size:13.5px;color:var(--p-mute);margin:0 0 18px}

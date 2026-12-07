@@ -1,6 +1,6 @@
 <!--{"title": "Portal de pagos — OML Producciones", "desc": "Radica tu cuenta de cobro y tus soportes, y sigue el estado de tu pago en un solo lugar.", "nav": "portal", "body": "portal-body", "scripts": ["assets/js/portal.js"]}-->
 <main id="contenido">
-  <div class="demo-bar"><b>Modo demostración.</b> Puedes avanzar sin llenar los campos: los datos son de ejemplo y nada se envía.</div>
+  <div class="demo-bar"><b>Modo demostración.</b> Los datos son de ejemplo y nada se envía. En el registro, los campos con * son obligatorios.</div>
 
   <!-- ===================== 1. INICIO / TUTORIAL ===================== -->
   <div class="pview on" data-view="inicio">
@@ -133,12 +133,13 @@
               <li><b>Paso 3</b>Documentos</li>
             </ol>
             <div class="wstep on">
+              <p class="req-note">Los campos marcados con <span class="req" aria-hidden="true">*</span> son obligatorios.</p>
               <div class="grid2">
-                <div class="field full"><label for="r-name">Nombre completo</label><input id="r-name" autocomplete="name" required><span class="err">Escribe tu nombre completo.</span></div>
-                <div class="field"><label for="r-doc">Número de cédula</label><input id="r-doc" inputmode="numeric" required><span class="err">Escribe tu cédula.</span></div>
-                <div class="field"><label for="r-phone">Celular</label><input id="r-phone" type="tel" inputmode="tel" autocomplete="tel" required><span class="err">Escribe tu celular.</span></div>
-                <div class="field"><label for="r-email">Correo</label><input id="r-email" type="email" autocomplete="email" required><span class="hint">Aquí te llegan los códigos y confirmaciones.</span><span class="err">Escribe un correo válido.</span></div>
-                <div class="field"><label for="r-city">Ciudad</label><input id="r-city" autocomplete="address-level2"></div>
+                <div class="field full"><label for="r-name">Nombre completo <span class="req" aria-hidden="true">*</span></label><input id="r-name" autocomplete="name" required data-always><span class="err">Escribe tu nombre completo.</span></div>
+                <div class="field"><label for="r-doc">Número de cédula <span class="req" aria-hidden="true">*</span></label><input id="r-doc" inputmode="numeric" required data-always><span class="err">Escribe tu cédula.</span></div>
+                <div class="field"><label for="r-phone">Celular <span class="req" aria-hidden="true">*</span></label><input id="r-phone" type="tel" inputmode="tel" autocomplete="tel" required data-always><span class="err">Escribe tu celular.</span></div>
+                <div class="field"><label for="r-email">Correo <span class="req" aria-hidden="true">*</span></label><input id="r-email" type="email" autocomplete="email" required data-always><span class="hint">Aquí te llegan los códigos y confirmaciones.</span><span class="err">Escribe un correo válido.</span></div>
+                <div class="field"><label for="r-city">Ciudad <span class="req" aria-hidden="true">*</span></label><input id="r-city" autocomplete="address-level2" required data-always><span class="err">Escribe tu ciudad.</span></div>
               </div>
             </div>
             <div class="wstep">
