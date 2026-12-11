@@ -939,3 +939,4 @@ footer .logo img{display:block;height:88px;width:auto}
 .fix-form textarea{min-height:70px}
 .fix-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .d-actions{flex-wrap:wrap}
+.side-item .si-wait{display:block;margin-top:3px;font-size:11px;letter-spacing:0;text-transform:none;color:#E0A85A;font-weight:500}
