@@ -8,6 +8,9 @@
   const VIEWS = ['inicio', 'ingresar', 'registro', 'panel', 'radicar'];
   const PRIVATE = ['panel', 'radicar'];
   const MAX_MB = 10;
+  /* Tope mensual: al llegar a este valor cobrado en un mismo mes, la planilla PILA pasa a ser obligatoria */
+  const TOPE = 1700000;
+  const ALERTA = 0.8; // desde el 80 % del tope se avisa que se está llegando
 
   /* ---------- Almacenamiento local ---------- */
   const K = { users: 'oml-portal-usuarios', session: 'oml-portal-sesion', draft: 'oml-portal-borrador', seq: 'oml-portal-consecutivo' };
@@ -281,6 +284,7 @@
     if (!current) return;
     current = getUser(current.doc) || current;
     $('#uName').textContent = current.name.split(' ')[0];
+    renderTopeCard();
     $('#uSub').textContent = `Cédula ${current.doc} · ${current.bank}, cuenta ${current.accType.toLowerCase()} ${current.acc}`;
     const body = $('#claims');
     body.innerHTML = '';
@@ -344,6 +348,58 @@
     say('RUT actualizado.');
   });
 
+  /* ---------- Tope mensual y planilla PILA ---------- */
+  const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  const monthKey = iso => (iso || today()).slice(0, 7);
+  const monthName = key => `${MONTHS[+key.slice(5, 7) - 1]} de ${key.slice(0, 4)}`;
+  const claimMonth = c => monthKey(c.to || c.date);
+  function monthUse(u, key) {
+    const list = (u.claims || []).filter(c => claimMonth(c) === key);
+    return { total: list.reduce((a, c) => a + (Number(c.value) || 0), 0), pila: list.some(c => c.pila) };
+  }
+  /* Estado del tope para el mes del cobro, sumando el valor que se está radicando */
+  function topeState(u, key, value) {
+    const use = monthUse(u, key), total = use.total + (Number(value) || 0);
+    const needPila = total >= TOPE && !use.pila;
+    const level = total >= TOPE ? 'full' : total >= TOPE * ALERTA ? 'near' : 'ok';
+    return { key, before: use.total, total, level, needPila, pilaDone: use.pila };
+  }
+  function topeText(st, withValue) {
+    const m = monthName(st.key), t = money(st.total), rest = money(Math.max(TOPE - st.total, 0));
+    if (st.level === 'full' && st.pilaDone) return `Llevas ${t} cobrados en ${m}. Ya subiste la planilla PILA de este periodo, así que no tienes que volver a subirla.`;
+    if (st.level === 'full') return `${withValue ? 'Con este cobro llegas' : 'Llegaste'} al tope mensual de ${money(TOPE)} en ${m} (total ${t}). Debes subir la planilla PILA del periodo para poder radicar.`;
+    if (st.level === 'near') return `Estás llegando al tope mensual: llevas ${t} de ${money(TOPE)} en ${m}. Te faltan ${rest}; cuando lo alcances tendrás que subir la planilla PILA.`;
+    return `${withValue ? 'Con este cobro llevas' : 'Llevas'} ${t} de ${money(TOPE)} en ${m}. La planilla PILA no es obligatoria hasta llegar al tope.`;
+  }
+  function renderTopeCard() {
+    const st = topeState(current, monthKey(today()), 0);
+    $('#topeMonth').textContent = monthName(st.key);
+    $('#topeUsed').textContent = money(st.total);
+    const fill = $('#topeFill'); fill.style.width = Math.min(100, st.total / TOPE * 100) + '%'; fill.className = st.level;
+    const msg = $('#topeMsg'); msg.className = 'tope-msg ' + (st.level === 'full' && st.pilaDone ? 'ok' : st.level); msg.textContent = topeText(st, false);
+  }
+  function radTope() {
+    if (!current) return null;
+    return topeState(current, monthKey($('#c-to').value || today()), digits($('#c-val').value));
+  }
+  function paintTope() {
+    const st = radTope(), box = $('#topeAlert');
+    const has = digits($('#c-val').value) && st;
+    box.hidden = !has;
+    if (has) { box.className = 'full tope-alert ' + (st.pilaDone && st.level === 'full' ? 'ok' : st.level); box.textContent = topeText(st, true); }
+  }
+  function paintPila() {
+    const st = radTope(); if (!st) return;
+    const inp = $('#c-f2');
+    inp.required = st.needPila;
+    $('#pilaReq').hidden = !st.needPila;
+    $('#pilaOpt').textContent = st.needPila ? '' : st.pilaDone ? ' (ya la subiste este mes)' : ' (opcional hasta llegar al tope)';
+    const note = $('#pilaNote'); note.className = 'tope-alert ' + (st.needPila ? 'full' : st.pilaDone && st.level === 'full' ? 'ok' : st.level);
+    note.textContent = topeText(st, true);
+    if (!st.needPila) $('#pilaField').classList.remove('invalid');
+  }
+  ['input', 'change'].forEach(ev => { $('#c-val').addEventListener(ev, paintTope); $('#c-to').addEventListener(ev, paintTope); });
+
   /* ---------- Radicar ---------- */
   const rad = $('#radForm'); rad.dataset.final = 'Enviar cobro';
   const draftIds = ['c-ev', 'c-from', 'c-to', 'c-val', 'c-role', 'c-obs'];
@@ -365,6 +421,7 @@
       if (to > today()) { setErr($('#c-to'), 'Solo puedes cobrar días que ya trabajaste.'); $('#c-to').focus(); return false; }
       if (!Number(digits($('#c-val').value))) { setErr($('#c-val'), 'Escribe un valor mayor a cero.'); $('#c-val').focus(); return false; }
     }
+    if (!phase && i === 1) paintPila();
     if (phase || i !== 2) return;
     const rows = [
       ['Evento', $('#c-ev').value],
@@ -372,7 +429,8 @@
       ['Valor a cobrar', money($('#c-val').value)],
       ['Rol', $('#c-role').value || '—'],
       ['Cuenta de cobro', $('#c-gen').checked ? 'Se genera automáticamente en PDF' : fileName('c-f1')],
-      ['Planilla PILA', fileName('c-f2')],
+      ['Planilla PILA', fileName('c-f2') || (radTope().pilaDone ? 'Ya subida este mes' : 'No requerida: aún no llegas al tope mensual')],
+      ['Cobrado en el mes', `${money(radTope().total)} de ${money(TOPE)} (${monthName(radTope().key)})`],
       ['Informe de actividades', fileName('c-f3') || 'No adjunto'],
       ['Documentos fijos', 'Cédula, RUT y certificación bancaria (ya cargados)'],
       ['Retención en la fuente', CIIU[current.docs.rut.ciiu].ret ? `Aplica (rige la actividad ${current.docs.rut.ciiu})` : `No aplica (rige la actividad ${current.docs.rut.ciiu})`]
@@ -385,7 +443,7 @@
     current = getUser(current.doc);
     current.claims.unshift({
       id, event: $('#c-ev').value.split(' · ').slice(0, 2).join(' · '), date: today(), value: digits($('#c-val').value),
-      from: $('#c-from').value, to: $('#c-to').value, state: 'radicado'
+      from: $('#c-from').value, to: $('#c-to').value, state: 'radicado', pila: !!$('#c-f2').files[0]
     });
     putUser(current);
     try { localStorage.removeItem(K.draft); } catch (_) {}
@@ -398,6 +456,7 @@
     $('#radFlow').hidden = false; $('#radDone').hidden = true;
     rad.reset(); clearFiles(rad);
     $('#c-f1').required = true; $('#c-f1').disabled = false; $('#ccField').style.opacity = 1;
+    $('#topeAlert').hidden = true; $('#c-f2').required = false;
     $('#c-from').max = $('#c-to').max = today();
     const st = rutStatus(current && current.docs.rut), box = $('#fixedBox');
     box.classList.toggle('bad', !st.ok);

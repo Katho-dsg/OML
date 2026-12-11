@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="assets/css/oml.css?v=f205c88f">
+<link rel="stylesheet" href="assets/css/oml.css?v=03a20d51">
 </head>
 <body class="portal-body">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -270,8 +270,14 @@
           <div>
             <div class="cta-card">
               <h2>¿Trabajaste en un evento?</h2>
-              <p>Radica tu cobro en tres pasos. Solo necesitas la cuenta de cobro y la planilla del periodo.</p>
+              <p>Radica tu cobro en tres pasos. La planilla PILA solo se pide cuando llegas al tope mensual de $ 1.700.000.</p>
               <a class="btn btn-cta" href="#radicar">Radicar nuevo cobro <svg><use href="#i-arrow"/></svg></a>
+            </div>
+            <div class="p-card tope-card" id="topeCard">
+              <div class="tope-head"><h3>Tope mensual</h3><span id="topeMonth"></span></div>
+              <div class="tope-bar" aria-hidden="true"><span id="topeFill"></span></div>
+              <p class="tope-nums"><b id="topeUsed">$ 0</b> de $ 1.700.000</p>
+              <p class="tope-msg" id="topeMsg"></p>
             </div>
             <div class="p-card">
               <h3>Mis cobros</h3>
@@ -346,6 +352,7 @@
                   <div class="field"><label for="c-from">Desde <span class="req" aria-hidden="true">*</span></label><input id="c-from" type="date" required><span class="err">Elige la fecha de inicio.</span></div>
                   <div class="field"><label for="c-to">Hasta <span class="req" aria-hidden="true">*</span></label><input id="c-to" type="date" required><span class="err">Elige la fecha final.</span></div>
                   <div class="field"><label for="c-val">Valor a cobrar (COP) <span class="req" aria-hidden="true">*</span></label><input id="c-val" inputmode="numeric" placeholder="$ 0" required><span class="err">Escribe el valor a cobrar.</span></div>
+                  <div class="full tope-alert" id="topeAlert" hidden></div>
                   <div class="field"><label for="c-role">Rol en el evento</label><input id="c-role" placeholder="Ej. Técnico de RF"></div>
                   <div class="field full"><label for="c-obs">Observaciones <span class="opt">(opcional)</span></label><textarea id="c-obs" placeholder="Horas extra, viáticos acordados u otra información para contabilidad."></textarea></div>
                 </div>
@@ -357,9 +364,10 @@
                   <div class="field" id="ccField"><label for="c-f1">Cuenta de cobro <span class="req" aria-hidden="true">*</span></label>
                     <label class="file"><svg><use href="#i-up"/></svg><span><span class="file-name" data-empty="Sube un archivo o toma una foto">Sube un archivo o toma una foto</span><small>PDF, JPG o PNG · máx. 10 MB</small></span><input id="c-f1" type="file" accept=".pdf,image/*" required></label>
                     <span class="err">Sube tu cuenta de cobro o marca la opción para generarla.</span></div>
-                  <div class="field"><label for="c-f2">Planilla de seguridad social (PILA) del periodo <span class="req" aria-hidden="true">*</span></label>
-                    <label class="file"><svg><use href="#i-up"/></svg><span><span class="file-name" data-empty="Sube un archivo o toma una foto">Sube un archivo o toma una foto</span><small>PDF, JPG o PNG · máx. 10 MB</small></span><input id="c-f2" type="file" accept=".pdf,image/*" required></label>
-                    <span class="err">Sube la planilla del periodo que cobras.</span></div>
+                  <div class="field" id="pilaField"><label for="c-f2">Planilla de seguridad social (PILA) del periodo <span class="req" aria-hidden="true" id="pilaReq">*</span><span class="opt" id="pilaOpt"></span></label>
+                    <p class="tope-alert" id="pilaNote"></p>
+                    <label class="file"><svg><use href="#i-up"/></svg><span><span class="file-name" data-empty="Sube un archivo o toma una foto">Sube un archivo o toma una foto</span><small>PDF, JPG o PNG · máx. 10 MB</small></span><input id="c-f2" type="file" accept=".pdf,image/*"></label>
+                    <span class="err">Llegaste al tope mensual: sube la planilla PILA del periodo para poder radicar.</span></div>
                   <div class="field"><label for="c-f3">Informe de actividades <span class="opt">(solo si OML lo pidió)</span></label>
                     <label class="file"><svg><use href="#i-up"/></svg><span><span class="file-name" data-empty="Sube un archivo o toma una foto">Sube un archivo o toma una foto</span><small>PDF, JPG o PNG · máx. 10 MB</small></span><input id="c-f3" type="file" accept=".pdf,image/*"></label></div>
                 </div>
@@ -430,6 +438,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="assets/js/oml.js?v=25a00625"></script>
 <script src="assets/js/docverify.js?v=f329a531"></script>
-<script src="assets/js/portal.js?v=a51c14a9"></script>
+<script src="assets/js/portal.js?v=2ac7691b"></script>
 </body>
 </html>
