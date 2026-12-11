@@ -310,7 +310,11 @@
   });
 
   /* ---------- Panel ---------- */
-  const STATE = { radicado: ['info', 'Radicado'], revision: ['warn', 'En revisión'], aprobado: ['brand', 'Aprobado'], pagado: ['ok', 'Pagado'] };
+  /* Estados que ve el contratista (el panel administrativo usa las etapas internas) */
+  const STATE = {
+    radicado: ['info', 'Radicado'], verificado: ['warn', 'En revisión'], aprobado_op: ['warn', 'En revisión'], revision: ['warn', 'En revisión'],
+    autorizado: ['brand', 'Pago autorizado'], aprobado: ['brand', 'Pago autorizado'], pagado: ['ok', 'Pagado'], devuelto: ['err', 'Devuelto']
+  };
   function renderPanel() {
     if (!current) return;
     current = getUser(current.doc) || current;
@@ -328,6 +332,17 @@
       t[2].textContent = c.event; t[3].textContent = fdate(c.date); t[4].textContent = money(c.value);
       const pill = $('span', t[5]); pill.className = 'pill ' + cls; pill.textContent = label;
       body.appendChild(tr);
+      const last = (c.history || []).slice(-1)[0];
+      if (c.state === 'devuelto' && last && last.note) {
+        const nr = document.createElement('tr'); nr.className = 'note-row';
+        nr.innerHTML = '<td colspan="6"><b>Observación de OML:</b> <span></span></td>';
+        $('span', nr).textContent = last.note; body.appendChild(nr);
+      } else if (c.state === 'pagado' && c.payment) {
+        const nr = document.createElement('tr'); nr.className = 'note-row ok';
+        nr.innerHTML = '<td colspan="6"></td>';
+        $('td', nr).textContent = `Pagado el ${fdate(c.payment.date)} por ${money(c.payment.value)}${c.payment.ref ? ' · referencia ' + c.payment.ref : ''}.`;
+        body.appendChild(nr);
+      }
     });
     const list = $('#docsList'); list.innerHTML = '';
     const ps = pilaStatus(current);
@@ -536,7 +551,10 @@
     current.claims.unshift({
       id, event: $('#c-ev').value.split(' · ').slice(0, 2).join(' · '), date: today(), value: digits($('#c-val').value),
       from: $('#c-from').value, to: $('#c-to').value, state: 'radicado', pila: !!$('#c-f2').files[0],
-      type: claimType(), concepts: isReintegro() ? concepts() : [], art383: isReintegro() ? null : art383() === 'si'
+      type: claimType(), concepts: isReintegro() ? concepts() : [], art383: isReintegro() ? null : art383() === 'si',
+      role: $('#c-role').value.trim(), notes: $('#c-obs').value.trim(),
+      files: { cuenta: $('#c-gen').checked ? 'cuenta-de-cobro-generada.pdf' : fileName('c-f1'), pila: fileName('c-f2') || null, informe: fileName('c-f3') || null },
+      history: [{ stage: 'radicado', by: current.name, date: new Date().toISOString(), note: '' }]
     });
     if ($('#c-f2').files[0]) current.docs.pila = { file: $('#c-f2').files[0].name, date: today(), expires: periodEnd(today()) };
     putUser(current);

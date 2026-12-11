@@ -1,0 +1,329 @@
+/* OML — Panel administrativo (versión de prueba sin servidor)
+   Lee los perfiles y cobros que el portal de pagos guarda en este navegador (localStorage)
+   y los mueve por cuatro etapas: radicación → aprobación operativa → autorización → pago.
+   Para borrar todo: admin.html?reiniciar=1 */
+(() => {
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const say = msg => window.omlSay && window.omlSay(msg);
+  const K = { users: 'oml-portal-usuarios', admins: 'oml-admin-usuarios', session: 'oml-admin-sesion' };
+  const AUTH_CODE = 'OML-2026';
+  const TOPE = 1700000, CORTE = 25;
+  const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (_) { return d; } };
+  const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+  if (new URLSearchParams(location.search).get('reiniciar') === '1') {
+    [K.admins, K.session].forEach(k => { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (_) {} });
+    history.replaceState(null, '', location.pathname);
+    setTimeout(() => say('Se borraron las cuentas de administrador de este navegador.'), 300);
+  }
+
+  /* ---------- Formatos ---------- */
+  const digits = v => String(v || '').replace(/\D/g, '');
+  const money = v => '$ ' + (Number(digits(v)) || 0).toLocaleString('es-CO');
+  const today = () => new Date().toISOString().slice(0, 10);
+  const fdate = v => v ? new Date(v.slice(0, 10) + 'T12:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+  const fstamp = v => new Date(v).toLocaleString('es-CO', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const addYear = d => { const x = new Date(d + 'T12:00:00'); x.setFullYear(x.getFullYear() + 1); return x.toISOString().slice(0, 10); };
+  const monthOf = d => (d || today()).slice(0, 7);
+  async function hash(text) {
+    try {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+    } catch (_) { let h = 0; for (const ch of text) h = (h * 31 + ch.charCodeAt(0)) | 0; return 'x' + h; }
+  }
+
+  /* ---------- Perfiles y etapas ---------- */
+  const ROLES = {
+    radicacion: { n: 1, label: 'Radicación', stage: 'radicado', desc: 'Revisas los cobros recién enviados: documentos, retenciones y archivos en el Drive.' },
+    operativo: { n: 2, label: 'Aprobación operativa', stage: 'verificado', desc: 'Apruebas el servicio prestado por los freelance: turnos y transportes.' },
+    autorizacion: { n: 3, label: 'Autorización de pago', stage: 'aprobado_op', desc: 'Autorizas el pago si cumple la norma, teniendo en cuenta los pagos anteriores.' },
+    pagos: { n: 4, label: 'Pagos', stage: 'autorizado', desc: 'Subes el soporte del pago y confirmas que quedó pagado.' },
+    general: { n: 0, label: 'Administrador general', stage: null, desc: 'Ves y gestionas las cuatro etapas.' }
+  };
+  const STAGES = [
+    { key: 'radicado', label: 'Por verificar', role: 'radicacion', cls: 'info' },
+    { key: 'verificado', label: 'Por aprobar', role: 'operativo', cls: 'warn' },
+    { key: 'aprobado_op', label: 'Por autorizar', role: 'autorizacion', cls: 'warn' },
+    { key: 'autorizado', label: 'Por pagar', role: 'pagos', cls: 'brand' },
+    { key: 'pagado', label: 'Pagados', role: null, cls: 'ok' },
+    { key: 'devuelto', label: 'Devueltos', role: null, cls: 'err' }
+  ];
+  const stageOf = key => STAGES.find(s => s.key === (key === 'revision' ? 'verificado' : key === 'aprobado' ? 'autorizado' : key)) || STAGES[0];
+  const NEXT = { radicado: 'verificado', verificado: 'aprobado_op', aprobado_op: 'autorizado', autorizado: 'pagado' };
+
+  /* ---------- Datos de contratistas y cobros ---------- */
+  const users = () => load(K.users, {});
+  function allClaims() {
+    const out = [];
+    Object.values(users()).forEach(u => (u.claims || []).forEach(c => out.push({ u, c })));
+    return out.sort((a, b) => (b.c.date || '').localeCompare(a.c.date || '') || b.c.id.localeCompare(a.c.id));
+  }
+  function updateClaim(doc, id, fn) {
+    const all = users(); const u = all[doc]; if (!u) return null;
+    const c = u.claims.find(x => x.id === id); if (!c) return null;
+    fn(c, u); save(K.users, all); return { u, c };
+  }
+
+  /* ---------- Sesión de administrador ---------- */
+  let admin = null;
+  try { const m = sessionStorage.getItem(K.session); if (m) admin = load(K.admins, {})[m] || null; } catch (_) {}
+  const setSession = a => { admin = a; try { a ? sessionStorage.setItem(K.session, a.email) : sessionStorage.removeItem(K.session); } catch (_) {} };
+
+  function setErr(el, msg) {
+    const box = el.closest('.field'); if (!box) return;
+    box.classList.toggle('invalid', msg !== null);
+    const err = $('.err', box); if (err && msg) { err.dataset.base = err.dataset.base || err.textContent; err.textContent = msg; } else if (err && err.dataset.base) err.textContent = err.dataset.base;
+  }
+  function required(form) {
+    let first = null;
+    $$('[required]', form).forEach(el => {
+      const bad = !el.value.trim() || (el.type === 'email' && !/^\S+@\S+\.\S+$/.test(el.value.trim())) || (el.dataset.min && el.value.length < +el.dataset.min);
+      setErr(el, bad ? '' : null); if (bad && !first) first = el;
+    });
+    if (first) { first.focus(); say('Revisa los campos marcados en rojo.'); }
+    return !first;
+  }
+  document.addEventListener('input', e => { const f = e.target.closest('.field.invalid'); if (f && e.target.value) setErr(e.target, null); });
+
+  function showTab(name) {
+    $$('.tabs [data-tab]').forEach(x => { x.classList.toggle('on', x.dataset.tab === name); x.setAttribute('aria-selected', String(x.dataset.tab === name)); });
+    $$('[data-panel]').forEach(p => { p.hidden = p.dataset.panel !== name; });
+  }
+  $$('.tabs [data-tab]').forEach(t => t.addEventListener('click', () => showTab(t.dataset.tab)));
+
+  $('#aSignup').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!required(e.target)) return;
+    const mail = $('#a-s-mail').value.trim().toLowerCase();
+    if ($('#a-s-pass').value !== $('#a-s-pass2').value) { setErr($('#a-s-pass2'), 'Las contraseñas no coinciden.'); $('#a-s-pass2').focus(); return; }
+    if ($('#a-s-code').value.trim().toUpperCase() !== AUTH_CODE) { setErr($('#a-s-code'), 'El código de autorización no es válido.'); $('#a-s-code').focus(); return; }
+    const admins = load(K.admins, {});
+    if (admins[mail]) { setErr($('#a-s-mail'), 'Ya existe una cuenta con este correo. Usa la opción Ingresar.'); return; }
+    admins[mail] = { name: $('#a-s-name').value.trim(), email: mail, role: $('#a-s-role').value, hash: await hash(mail + '|' + $('#a-s-pass').value), created: today() };
+    save(K.admins, admins); setSession(admins[mail]); e.target.reset();
+    say(`Cuenta creada con el perfil ${ROLES[admins[mail].role].label}.`); show();
+  });
+  $('#aLogin').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!required(e.target)) return;
+    const mail = $('#a-l-mail').value.trim().toLowerCase(), a = load(K.admins, {})[mail];
+    if (!a || a.hash !== await hash(mail + '|' + $('#a-l-pass').value)) { setErr($('#a-l-pass'), 'El correo o la contraseña no son correctos.'); $('#a-l-pass').focus(); return; }
+    setSession(a); e.target.reset(); show();
+  });
+  $('#aLogout').addEventListener('click', () => { setSession(null); tab = null; filter = null; closeDrawer(); showTab('login'); show(); say('Cerraste sesión.'); });
+
+  /* ---------- Panel ---------- */
+  let tab = null, filter = null;
+  function show() {
+    $$('.aview').forEach(v => v.classList.toggle('on', v.dataset.aview === (admin ? 'panel' : 'acceso')));
+    window.scrollTo(0, 0);
+    if (!admin) return;
+    const r = ROLES[admin.role];
+    $('#aName').textContent = admin.name.split(' ')[0];
+    $('#aRoleLabel').textContent = r.n ? `Perfil ${r.n} · ${r.label}` : r.label;
+    $('#aRoleDesc').textContent = r.desc;
+    if (!tab) tab = r.stage || 'todos';
+    render();
+  }
+  const canAct = stageKey => admin && (admin.role === 'general' || ROLES[admin.role].stage === stageKey);
+
+  function render() {
+    const list = allClaims();
+    // Contadores por etapa
+    $('#aPipeline').innerHTML = STAGES.map(s => {
+      const n = list.filter(x => stageOf(x.c.state).key === s.key).length;
+      return `<button type="button" class="pipe ${s.cls}${filter === s.key ? ' on' : ''}" data-filter="${s.key}"><b>${n}</b><span>${s.label}</span></button>`;
+    }).join('');
+    $$('#aPipeline .pipe').forEach(b => b.addEventListener('click', () => { tab = 'todos'; filter = filter === b.dataset.filter ? null : b.dataset.filter; render(); }));
+    // Pestañas: la etapa de su perfil (o las cuatro) y todos los cobros
+    const mine = admin.role === 'general' ? STAGES.slice(0, 4) : STAGES.filter(s => s.role === admin.role);
+    const tabs = [...mine.map(s => ({ key: s.key, label: `${ROLES[s.role].n}. ${ROLES[s.role].label}`, n: list.filter(x => stageOf(x.c.state).key === s.key).length })), { key: 'todos', label: 'Todos los cobros', n: list.length }];
+    $('#aTabs').innerHTML = tabs.map(t => `<button type="button" role="tab" class="tab${tab === t.key ? ' on' : ''}" data-stab="${t.key}" aria-selected="${tab === t.key}">${esc(t.label)} <em>${t.n}</em></button>`).join('');
+    $$('#aTabs [data-stab]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.stab; filter = null; render(); }));
+    // Lista
+    const q = $('#aSearch').value.trim().toLowerCase();
+    let rows = list;
+    if (tab !== 'todos') rows = rows.filter(x => stageOf(x.c.state).key === tab);
+    if (tab === 'todos' && filter) rows = rows.filter(x => stageOf(x.c.state).key === filter);
+    if (q) rows = rows.filter(x => [x.c.id, x.u.name, x.u.doc, x.c.event].join(' ').toLowerCase().includes(q));
+    const st = STAGES.find(s => s.key === tab);
+    $('#aListTitle').textContent = tab === 'todos' ? (filter ? `Todos los cobros · ${stageOf(filter).label}` : 'Todos los cobros') : `${ROLES[st.role].n}. ${ROLES[st.role].label}`;
+    $('#aListDesc').textContent = tab === 'todos' ? 'Vista general de los cobros y la etapa en que está cada uno.' : `${ROLES[st.role].desc} Abre un cobro para revisarlo.`;
+    $('#aRows').innerHTML = rows.length ? rows.map(({ u, c }) => {
+      const s = stageOf(c.state);
+      return `<tr><td class="rad">${esc(c.id)}</td><td><b>${esc(u.name)}</b><small class="sub-cell">C.C. ${esc(Number(u.doc).toLocaleString('es-CO'))}</small></td>
+        <td>${c.type === 'reintegro' ? 'Reintegro' : 'Servicio'}</td><td>${esc(c.event)}</td><td class="num">${fdate(c.date)}</td><td class="num">${money(c.value)}</td>
+        <td><span class="pill ${s.cls}">${esc(s.label)}</span></td>
+        <td><button type="button" class="btn ${canAct(s.key) ? 'btn-cta' : 'btn-line'} btn-sm" data-open="${esc(u.doc)}|${esc(c.id)}">${canAct(s.key) ? 'Revisar' : 'Ver'}</button></td></tr>`;
+    }).join('') : `<tr><td colspan="8" class="empty">${list.length ? 'No hay cobros en esta etapa.' : 'Todavía no hay cobros. Los contratistas los radican desde el portal de pagos, o puedes cargar cobros de ejemplo.'}</td></tr>`;
+    $$('#aRows [data-open]').forEach(b => b.addEventListener('click', () => { const [d, id] = b.dataset.open.split('|'); openDrawer(d, id); }));
+  }
+  $('#aSearch').addEventListener('input', render);
+
+  /* ---------- Detalle de un cobro ---------- */
+  const drawer = $('#aDrawer');
+  function closeDrawer() { drawer.hidden = true; document.body.style.overflow = ''; }
+  $$('[data-close]', drawer).forEach(b => b.addEventListener('click', closeDrawer));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !drawer.hidden) closeDrawer(); });
+
+  function checks(u, c) {
+    const out = [];
+    const rut = u.docs && u.docs.rut, rutOk = rut && rut.date && addYear(rut.date) >= today() && ['9007', '8299'].includes(rut.ciiu);
+    out.push([rutOk, rutOk ? `RUT vigente hasta el ${fdate(addYear(rut.date))}, rige la actividad ${rut.ciiu}.` : 'El RUT está vencido o no tiene la actividad 9007 u 8299.']);
+    const month = monthOf(c.date);
+    const servMonth = (u.claims || []).filter(x => x.type !== 'reintegro' && x.state !== 'devuelto' && monthOf(x.date) === month);
+    const total = servMonth.reduce((a, x) => a + Number(x.value || 0), 0);
+    if (c.type === 'reintegro') out.push([true, 'Reintegro de gastos: no hace base para planilla ni suma al tope.']);
+    else if (total >= TOPE) {
+      const pila = (c.files && c.files.pila) || (u.docs && u.docs.pila && u.docs.pila.expires >= month + '-' + CORTE);
+      out.push([!!pila, pila ? `El contratista llegó al tope (${money(total)} de ${money(TOPE)} este mes) y tiene planilla PILA vigente.` : `Llegó al tope (${money(total)} de ${money(TOPE)}) y no tiene planilla PILA vigente.`]);
+    } else out.push([true, `Lleva ${money(total)} de ${money(TOPE)} en prestación de servicio este mes: no requiere planilla.`]);
+    const dup = (u.claims || []).find(x => x.id !== c.id && x.state !== 'devuelto' && x.event === c.event && x.from === c.from && x.to === c.to && x.type === c.type);
+    out.push([!dup, dup ? `Posible cobro duplicado: ${dup.id} tiene el mismo evento y las mismas fechas.` : 'No hay otro cobro con el mismo evento y fechas.']);
+    if (c.op && Number(c.op.value) !== Number(c.value)) out.push([true, `Operaciones aprobó ${money(c.op.value)} de ${money(c.value)} solicitados.`]);
+    return out;
+  }
+
+  function openDrawer(doc, id) {
+    const u = users()[doc]; const c = u && u.claims.find(x => x.id === id); if (!c) return;
+    const s = stageOf(c.state), act = canAct(s.key);
+    const rut = (u.docs && u.docs.rut) || {};
+    const ret = c.type === 'reintegro' ? 'No aplica: es un reintegro de gastos' : rut.ciiu === '8299' ? 'Aplica (rige la actividad 8299)' : 'No aplica (rige la actividad 9007)';
+    const drive = `Drive › OML › Cuentas de cobro › ${monthOf(c.date)} › ${u.doc} - ${u.name} › ${c.id}`;
+    const files = c.files || {};
+    $('#dStage').textContent = `${c.id} · ${s.label}`;
+    $('#dTitle').textContent = u.name;
+    const info = [
+      ['Cédula', Number(u.doc).toLocaleString('es-CO')], ['Contacto', `${u.phone} · ${u.email}`], ['Cuenta', `${u.bank}, ${String(u.accType || '').toLowerCase()} ${u.acc}`],
+      ['Tipo de cobro', c.type === 'reintegro' ? `Reintegro: ${(c.concepts || []).join(', ').toLowerCase()}` : 'Prestación de servicio'],
+      ['Evento', c.event], ['Fechas trabajadas', `${fdate(c.from)} – ${fdate(c.to)}`], ['Valor solicitado', money(c.value)], ['Rol', c.role || '—'],
+      ['Retención en la fuente', ret], ['Artículo 383 E.T.', c.type === 'reintegro' ? 'No aplica' : c.art383 ? 'Sí, aplicar' : 'No aplicar'],
+      ['Observaciones del contratista', c.notes || '—']
+    ];
+    const docs = [
+      ['Cédula', u.docs?.cedula?.file], ['RUT', rut.file ? `${rut.file} · actividad ${rut.ciiu} · vence ${fdate(addYear(rut.date))}` : null],
+      ['Certificación bancaria', u.docs?.banco?.file], ['Cuenta de cobro', files.cuenta], ['Planilla PILA', files.pila || (u.docs?.pila ? `${u.docs.pila.file} (vigente hasta ${fdate(u.docs.pila.expires)})` : null)],
+      ['Informe de actividades', files.informe]
+    ];
+    const hist = (c.history || []).map(h => `<li><b>${esc(stageOf(h.stage).key === 'radicado' && h.stage === 'radicado' ? 'Radicado por el contratista' : h.label || stageOf(h.stage).label)}</b><span>${esc(h.by)} · ${fstamp(h.date)}</span>${h.note ? `<em>${esc(h.note)}</em>` : ''}</li>`).join('');
+    let html = `<dl class="info-grid">${info.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+      <h3 class="d-h">Documentos</h3>
+      <ul class="d-docs">${docs.map(([k, v]) => `<li><span>${esc(k)}</span><b>${v ? esc(v) : '<i>No adjunto</i>'}</b></li>`).join('')}</ul>
+      <p class="drive"><b>Carpeta en el Drive:</b> ${esc(drive)}</p>`;
+
+    if (act && s.key === 'radicado') html += `
+      <form class="d-form" novalidate data-act="verificado">
+        <h3 class="d-h">1. Radicación: verificar</h3>
+        <label class="check"><input type="checkbox" required> Los documentos están completos y legibles.</label>
+        <label class="check"><input type="checkbox" required> El nombre y la cédula coinciden en todos los documentos.</label>
+        <label class="check"><input type="checkbox" required> La retención está revisada: ${esc(ret.toLowerCase())}.</label>
+        <label class="check"><input type="checkbox" required> Los archivos quedaron guardados en la carpeta del Drive.</label>
+        ${actions('Marcar como verificado')}
+      </form>`;
+    if (act && s.key === 'verificado') html += `
+      <form class="d-form" novalidate data-act="aprobado_op">
+        <h3 class="d-h">2. Aprobación operativa</h3>
+        ${c.type === 'reintegro'
+          ? `<p class="muted">Confirma los gastos de ${esc((c.concepts || []).join(', ').toLowerCase())} del evento.</p>
+             <label class="check"><input type="checkbox" required> Los transportes y gastos corresponden al evento y están soportados.</label>`
+          : `<div class="field"><label for="d-turnos">Turnos trabajados *</label><input id="d-turnos" type="number" min="1" step="1" required></div>
+             <label class="check"><input type="checkbox" required> El servicio se prestó según lo programado (${esc(c.event)}, ${fdate(c.from)} – ${fdate(c.to)}).</label>
+             <label class="check"><input type="checkbox" id="d-trans"> Incluye transporte aprobado por operaciones.</label>`}
+        <div class="field"><label for="d-val">Valor aprobado *</label><input id="d-val" inputmode="numeric" required value="${esc(money(c.value))}"></div>
+        ${actions('Aprobar servicio')}
+      </form>`;
+    if (act && s.key === 'aprobado_op') {
+      const ck = checks(u, c), ok = ck.every(x => x[0]);
+      const prev = (u.claims || []).filter(x => x.id !== c.id);
+      html += `
+      <form class="d-form" novalidate data-act="autorizado" data-blocked="${ok ? '' : '1'}">
+        <h3 class="d-h">3. Autorización de pago</h3>
+        <ul class="d-checks">${ck.map(([g, t]) => `<li class="${g ? 'ok' : 'bad'}">${g ? '✓' : '✗'} ${esc(t)}</li>`).join('')}</ul>
+        ${c.op ? `<p class="muted">Operaciones: ${c.op.turnos ? c.op.turnos + ' turno(s), ' : ''}${c.op.transporte ? 'con transporte, ' : ''}valor aprobado ${money(c.op.value)}.</p>` : ''}
+        <h4 class="d-h4">Pagos anteriores del contratista</h4>
+        ${prev.length ? `<table class="tbl mini"><tbody>${prev.map(x => `<tr><td class="rad">${esc(x.id)}</td><td>${x.type === 'reintegro' ? 'Reintegro' : 'Servicio'}</td><td class="num">${fdate(x.date)}</td><td class="num">${money(x.value)}</td><td><span class="pill ${stageOf(x.state).cls}">${esc(stageOf(x.state).label)}</span></td></tr>`).join('')}</tbody></table>` : '<p class="muted">Es su primer cobro.</p>'}
+        ${ok ? '' : '<p class="d-warn">No se puede autorizar: hay validaciones sin cumplir. Devuelve el cobro con una observación.</p>'}
+        ${actions('Autorizar pago', !ok)}
+      </form>`;
+    }
+    if (act && s.key === 'autorizado') html += `
+      <form class="d-form" novalidate data-act="pagado">
+        <h3 class="d-h">4. Pago</h3>
+        <p class="muted">Valor autorizado: <b>${money(c.op ? c.op.value : c.value)}</b> a ${esc(u.bank)}, cuenta ${esc(String(u.accType || '').toLowerCase())} ${esc(u.acc)}.</p>
+        <div class="grid2">
+          <div class="field"><label for="d-pdate">Fecha del pago *</label><input id="d-pdate" type="date" max="${today()}" value="${today()}" required></div>
+          <div class="field"><label for="d-pval">Valor pagado *</label><input id="d-pval" inputmode="numeric" required value="${esc(money(c.op ? c.op.value : c.value))}"></div>
+          <div class="field full"><label for="d-pref">Número de transacción o referencia *</label><input id="d-pref" required></div>
+          <div class="field full"><label for="d-pfile">Soporte del pago *</label><input id="d-pfile" type="file" accept=".pdf,image/*" required></div>
+        </div>
+        ${actions('Confirmar pago')}
+      </form>`;
+    if (!act && s.key !== 'pagado' && s.key !== 'devuelto') html += `<p class="d-ro">Este cobro está en la etapa <b>${esc(s.label.toLowerCase())}</b>. Lo gestiona el perfil ${esc(ROLES[s.role].n + '. ' + ROLES[s.role].label)}.</p>`;
+    if (c.payment) html += `<p class="d-paid">Pagado el ${fdate(c.payment.date)} por ${money(c.payment.value)} · referencia ${esc(c.payment.ref)} · soporte ${esc(c.payment.file)}.</p>`;
+    html += `<h3 class="d-h">Historial</h3><ol class="timeline">${hist}</ol>`;
+    $('#dBody').innerHTML = html;
+
+    const form = $('#dBody .d-form');
+    if (form) {
+      form.addEventListener('submit', e => { e.preventDefault(); act_(e.submitter && e.submitter.dataset.kind === 'back' ? 'back' : 'next'); });
+      function act_(kind) {
+        const note = $('.d-note', form).value.trim();
+        if (kind === 'back') {
+          if (!note) { $('.d-note', form).focus(); $('.d-note', form).classList.add('bad'); say('Escribe la observación para el contratista.'); return; }
+          move(u.doc, c.id, 'devuelto', note, `Devuelto en ${s.label.toLowerCase()}`); return;
+        }
+        if (form.dataset.blocked) { say('Hay validaciones sin cumplir. Devuelve el cobro con una observación.'); return; }
+        const miss = $$('input[required]', form).find(i => i.type === 'checkbox' ? !i.checked : i.type === 'file' ? !i.files.length : !i.value.trim());
+        if (miss) { miss.focus(); say('Completa la revisión antes de continuar.'); return; }
+        const next = form.dataset.act, extra = {};
+        if (next === 'aprobado_op') extra.op = { turnos: $('#d-turnos') ? Number($('#d-turnos').value) : null, transporte: !!($('#d-trans') && $('#d-trans').checked), value: digits($('#d-val').value) };
+        if (next === 'pagado') extra.payment = { date: $('#d-pdate').value, value: digits($('#d-pval').value), ref: $('#d-pref').value.trim(), file: $('#d-pfile').files[0].name };
+        const labels = { verificado: 'Verificado en radicación', aprobado_op: 'Servicio aprobado por operaciones', autorizado: 'Pago autorizado', pagado: 'Pago confirmado' };
+        move(u.doc, c.id, next, note, labels[next], extra);
+      }
+    }
+    drawer.hidden = false; document.body.style.overflow = 'hidden';
+    $('.drawer-card').scrollTop = 0; $('.drawer-x').focus();
+  }
+  function actions(label, disabled) {
+    return `<div class="field full"><label>Observación <span class="opt">(obligatoria si devuelves el cobro)</span></label><textarea class="d-note" placeholder="Qué debe corregir el contratista, o una nota interna."></textarea></div>
+      <div class="d-actions"><button class="btn btn-line" type="submit" data-kind="back">Devolver al contratista</button><button class="btn btn-cta" type="submit" data-kind="next"${disabled ? ' aria-disabled="true"' : ''}>${esc(label)}</button></div>`;
+  }
+  function move(doc, id, state, note, label, extra = {}) {
+    const r = updateClaim(doc, id, c => {
+      Object.assign(c, extra); c.state = state;
+      (c.history = c.history || []).push({ stage: state, label, by: `${admin.name} (${ROLES[admin.role].label})`, date: new Date().toISOString(), note });
+    });
+    if (!r) return;
+    closeDrawer(); render();
+    say(state === 'devuelto' ? `${id} devuelto al contratista.` : `${id}: ${label.toLowerCase()}.`);
+  }
+
+  /* ---------- Cobros de ejemplo ---------- */
+  $('#aSeed').addEventListener('click', () => {
+    const all = users(), m = today().slice(0, 8), prevM = (() => { const d = new Date(); d.setMonth(d.getMonth() - 1); return d.toISOString().slice(0, 8); })();
+    const docsFor = (ciiu, acts) => ({ cedula: { file: 'cedula.pdf', date: m + '01' }, rut: { file: 'rut.pdf', date: m + '01', ciiu, acts }, banco: { file: 'certificacion-bancaria.pdf', date: m + '01' } });
+    const h = (stage, label, by, note = '') => ({ stage, label, by, date: new Date().toISOString(), note });
+    const cl = (id, o) => Object.assign({ id, event: 'Concierto · Bogotá', date: m + '05', from: m + '03', to: m + '04', value: '600000', type: 'servicio', concepts: [], art383: false, role: 'Técnico de backline', notes: '', files: { cuenta: `cuenta-${id}.pdf`, pila: null, informe: null }, history: [h('radicado', 'Radicado', 'Contratista')] }, o);
+    const demo = {
+      '52345678': { name: 'Laura Gómez Ruiz', doc: '52345678', phone: '3109876543', email: 'laura@correo.com', city: 'Bogotá', bank: 'Davivienda', accType: 'Ahorros', acc: '•••0123', docs: docsFor('9007', ['9007', '8299']), demo: true, created: m + '01',
+        claims: [cl('OML-EJ-0101', { state: 'radicado', value: '900000', event: 'Evento corporativo · Bogotá' }), cl('OML-EJ-0102', { state: 'verificado', type: 'reintegro', concepts: ['Transporte', 'Alimentación'], value: '150000', files: { cuenta: 'cuenta-OML-EJ-0102.pdf' }, history: [h('radicado', 'Radicado', 'Contratista'), h('verificado', 'Verificado en radicación', 'Equipo OML (Radicación)')] })] },
+      '80123456': { name: 'Andrés Pérez Rojas', doc: '80123456', phone: '3001112233', email: 'andres@correo.com', city: 'Medellín', bank: 'Bancolombia', accType: 'Ahorros', acc: '•••4567', docs: docsFor('8299', ['8299']), demo: true, created: prevM + '01',
+        claims: [
+          cl('OML-EJ-0103', { state: 'aprobado_op', value: '1200000', event: 'Concierto · Medellín', art383: true, op: { turnos: 3, transporte: true, value: '1200000' }, history: [h('radicado', 'Radicado', 'Contratista'), h('verificado', 'Verificado en radicación', 'Equipo OML (Radicación)'), h('aprobado_op', 'Servicio aprobado por operaciones', 'Equipo OML (Aprobación operativa)')] }),
+          cl('OML-EJ-0104', { state: 'autorizado', value: '600000', event: 'Feria · Barranquilla', op: { turnos: 2, transporte: false, value: '600000' }, history: [h('radicado', 'Radicado', 'Contratista'), h('verificado', 'Verificado', 'Equipo OML (Radicación)'), h('aprobado_op', 'Servicio aprobado', 'Equipo OML (Aprobación operativa)'), h('autorizado', 'Pago autorizado', 'Equipo OML (Autorización de pago)')] }),
+          cl('OML-EJ-0100', { state: 'pagado', date: prevM + '10', from: prevM + '08', to: prevM + '09', value: '400000', event: 'Festival · Cali', payment: { date: prevM + '20', value: '400000', ref: 'TRX-88231', file: 'soporte-pago.pdf' }, history: [h('radicado', 'Radicado', 'Contratista'), h('pagado', 'Pago confirmado', 'Equipo OML (Pagos)')] })] },
+      '1020304050': { name: 'Camila Torres Díaz', doc: '1020304050', phone: '3205556677', email: 'camila@correo.com', city: 'Bogotá', bank: 'Nequi', accType: 'Ahorros', acc: '•••6677', docs: docsFor('9007', ['9007']), demo: true, created: m + '01',
+        claims: [
+          cl('OML-EJ-0105', { state: 'devuelto', value: '500000', event: 'Lanzamiento de marca · Bogotá', history: [h('radicado', 'Radicado', 'Contratista'), h('devuelto', 'Devuelto en por verificar', 'Equipo OML (Radicación)', 'La cuenta de cobro no tiene firma. Súbela firmada, por favor.')] }),
+          cl('OML-EJ-0106', { state: 'aprobado_op', value: '1800000', event: 'Concierto · Bogotá', op: { turnos: 4, transporte: true, value: '1800000' }, history: [h('radicado', 'Radicado', 'Contratista'), h('verificado', 'Verificado', 'Equipo OML (Radicación)'), h('aprobado_op', 'Servicio aprobado', 'Equipo OML (Aprobación operativa)')] })] }
+    };
+    let added = 0;
+    Object.values(demo).forEach(d => { if (!all[d.doc]) { all[d.doc] = d; added++; } });
+    save(K.users, all); render();
+    say(added ? `Se cargaron ${added} contratistas de ejemplo con sus cobros.` : 'Los cobros de ejemplo ya estaban cargados.');
+  });
+
+  show();
+})();

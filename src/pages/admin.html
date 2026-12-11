@@ -1,0 +1,105 @@
+<!--{"title": "Panel administrativo — OML Producciones", "desc": "Panel interno de OML para radicar, aprobar, autorizar y pagar las cuentas de cobro de los contratistas.", "nav": "admin", "body": "portal-body", "scripts": ["assets/js/admin.js"]}-->
+<main id="contenido" class="p-area admin-area">
+
+  <!-- ===================== ACCESO ===================== -->
+  <div class="aview on" data-aview="acceso">
+    <section class="p-hero">
+      <div class="wrap">
+        <div>
+          <nav class="crumbs" aria-label="Ruta"><a href="index.html">Inicio</a><span aria-hidden="true">/</span><span>Panel administrativo</span></nav>
+          <h1 class="display">Panel <em>administrativo</em></h1>
+          <p class="lead">Acceso interno de OML para gestionar las cuentas de cobro de los contratistas, desde la radicación hasta el pago.</p>
+        </div>
+        <div class="who">
+          <b>Cuatro etapas</b>
+          1. Radicación · 2. Aprobación operativa · 3. Autorización de pago · 4. Pagos. Cada perfil ve y gestiona su etapa.
+        </div>
+      </div>
+    </section>
+    <section class="p-sec">
+      <div class="wrap">
+        <div class="p-card p-narrow">
+          <div class="tabs" role="tablist">
+            <button type="button" role="tab" class="tab on" data-tab="login" aria-selected="true">Ingresar</button>
+            <button type="button" role="tab" class="tab" data-tab="signup" aria-selected="false">Registrarme</button>
+          </div>
+
+          <form id="aLogin" class="stack" data-panel="login" novalidate>
+            <h2>Ingresar</h2>
+            <div class="field"><label for="a-l-mail">Correo <span class="req" aria-hidden="true">*</span></label><input id="a-l-mail" type="email" autocomplete="username" required><span class="err">Escribe tu correo.</span></div>
+            <div class="field"><label for="a-l-pass">Contraseña <span class="req" aria-hidden="true">*</span></label><input id="a-l-pass" type="password" autocomplete="current-password" required><span class="err">Escribe tu contraseña.</span></div>
+            <button class="btn btn-cta" type="submit">Ingresar <svg><use href="#i-arrow"/></svg></button>
+          </form>
+
+          <form id="aSignup" class="stack" data-panel="signup" novalidate hidden>
+            <h2>Registro de administrador</h2>
+            <p class="req-note">Los campos marcados con <span class="req" aria-hidden="true">*</span> son obligatorios. Necesitas el código de autorización que entrega OML.</p>
+            <div class="field"><label for="a-s-name">Nombre completo <span class="req" aria-hidden="true">*</span></label><input id="a-s-name" autocomplete="name" required><span class="err">Escribe tu nombre.</span></div>
+            <div class="field"><label for="a-s-mail">Correo <span class="req" aria-hidden="true">*</span></label><input id="a-s-mail" type="email" autocomplete="email" required><span class="err">Escribe un correo válido.</span></div>
+            <div class="field"><label for="a-s-role">Perfil <span class="req" aria-hidden="true">*</span></label>
+              <select id="a-s-role" required>
+                <option value="">Elige tu perfil</option>
+                <option value="radicacion">1. Radicación: revisar documentos, retenciones y Drive</option>
+                <option value="operativo">2. Aprobación operativa: servicios, turnos y transportes</option>
+                <option value="autorizacion">3. Autorización de pago: validar la norma y pagos anteriores</option>
+                <option value="pagos">4. Pagos: subir el soporte y confirmar el pago</option>
+                <option value="general">Administrador general: las cuatro etapas</option>
+              </select>
+              <span class="err">Elige tu perfil.</span></div>
+            <div class="field"><label for="a-s-pass">Contraseña <span class="req" aria-hidden="true">*</span></label><input id="a-s-pass" type="password" autocomplete="new-password" required data-min="8"><span class="hint">Mínimo 8 caracteres.</span><span class="err">La contraseña debe tener al menos 8 caracteres.</span></div>
+            <div class="field"><label for="a-s-pass2">Confirma la contraseña <span class="req" aria-hidden="true">*</span></label><input id="a-s-pass2" type="password" autocomplete="new-password" required><span class="err">Las contraseñas no coinciden.</span></div>
+            <div class="field"><label for="a-s-code">Código de autorización OML <span class="req" aria-hidden="true">*</span></label><input id="a-s-code" autocomplete="off" required><span class="hint">En esta versión de prueba el código es <b>OML-2026</b>.</span><span class="err">El código de autorización no es válido.</span></div>
+            <button class="btn btn-cta" type="submit">Crear mi cuenta <svg><use href="#i-arrow"/></svg></button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================== PANEL ===================== -->
+  <div class="aview" data-aview="panel">
+    <section class="p-sec">
+      <div class="wrap">
+        <div class="dash-head">
+          <div>
+            <span class="label" id="aRoleLabel">Panel administrativo</span>
+            <h1>Hola, <span id="aName"></span></h1>
+            <p id="aRoleDesc"></p>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-line" type="button" id="aSeed">Cargar cobros de ejemplo</button>
+            <button class="linkish" type="button" id="aLogout">Cerrar sesión</button>
+          </div>
+        </div>
+
+        <div class="pipeline" id="aPipeline" aria-label="Cobros por etapa"></div>
+
+        <div class="tabs stage-tabs" role="tablist" id="aTabs"></div>
+
+        <div class="p-card">
+          <div class="list-head">
+            <div><h3 id="aListTitle"></h3><p class="muted" id="aListDesc"></p></div>
+            <input type="search" id="aSearch" placeholder="Buscar por contratista, cédula o radicado" aria-label="Buscar cobros">
+          </div>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>Radicado</th><th>Contratista</th><th>Tipo</th><th>Evento</th><th>Radicado el</th><th>Valor</th><th>Estado</th><th></th></tr></thead>
+              <tbody id="aRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================== DETALLE DEL COBRO ===================== -->
+  <div class="drawer" id="aDrawer" hidden>
+    <div class="drawer-bg" data-close></div>
+    <aside class="drawer-card" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+      <button class="drawer-x" type="button" data-close aria-label="Cerrar">×</button>
+      <span class="label" id="dStage"></span>
+      <h2 id="dTitle"></h2>
+      <div id="dBody"></div>
+    </aside>
+  </div>
+</main>
