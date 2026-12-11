@@ -895,3 +895,28 @@ footer .logo img{display:block;height:88px;width:auto}
 .check-auto.ok{background:#E6F4EC;color:#14613E}
 .check-auto.warn,.check-auto.info{background:#FBE9E9;color:#9B2C2C}
 @media (max-width:560px){.drive-card{grid-template-columns:1fr}.drive-logo{display:none}}
+
+/* Etapas: panel administrativo */
+.d-steps{list-style:none;margin:0 0 20px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.d-steps li{display:grid;gap:6px;justify-items:start;font-size:12px;color:var(--p-mute);padding-top:8px;border-top:3px solid var(--p-line);min-width:0}
+.d-steps li span{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#E3E8E6;color:var(--p-ink);font:700 11px/1 var(--f-body)}
+.d-steps li.done{border-color:var(--p-ok);color:var(--p-ok)}
+.d-steps li.done span{background:var(--p-ok);color:#fff}
+.d-steps li.cur{border-color:var(--ambar);color:var(--p-ink);font-weight:600}
+.d-steps li.cur span{background:var(--ambar);color:#141008}
+.d-steps.back li.cur{border-color:var(--p-err)}
+.ready-msg{margin:0;font-size:13.5px;color:#9B2C2C}
+.ready-msg.ok{color:#14613E}
+.btn-approve[aria-disabled="true"]{background:#C9D0CE;color:#55605D;cursor:not-allowed;opacity:1}
+/* Etapas: portal del freelance */
+.tbl .progress-row td{padding:0 0 16px;border-bottom:1px solid var(--p-line)}
+.c-steps{list-style:none;margin:0;padding:0;display:flex;gap:6px;flex-wrap:wrap}
+.c-steps li{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--p-mute);padding:5px 10px 5px 5px;border-radius:999px;background:#F1F4F3}
+.c-steps li span{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#DCE1DF;color:var(--p-ink);font:700 11px/1 var(--f-body)}
+.c-steps li.done{background:#E6F4EC;color:#14613E}
+.c-steps li.done span{background:var(--p-ok);color:#fff}
+.c-steps li.cur{background:#FFF3DB;color:#5C410D;font-weight:600}
+.c-steps li.cur span{background:var(--ambar);color:#141008}
+.progress-row p{margin:8px 0 0;font-size:13px;color:var(--p-mute)}
+.tbl tr:has(+ .progress-row) td,.tbl tr:has(+ .note-row) td{border-bottom:0}
+@media (max-width:560px){.d-steps{grid-template-columns:1fr 1fr}}

@@ -238,6 +238,9 @@
     const drive = drivePath(u, c), ds = driveState(c), conf = driveConf();
     const files = c.files || {};
     $('#dStage').textContent = `${c.id} · ${s.label}`;
+    const idx = { radicado: 0, verificado: 1, revision: 1, aprobado_op: 2, autorizado: 3, aprobado: 3, pagado: 4 }[c.state];
+    const stepNames = ['Radicación', 'Aprobación operativa', 'Autorización de pago', 'Pagos'];
+    const stepper = `<ol class="d-steps${c.state === 'devuelto' ? ' back' : ''}">${stepNames.map((n, k) => `<li class="${idx > k ? 'done' : idx === k ? 'cur' : ''}"><span>${idx > k ? '✓' : k + 1}</span>${n}</li>`).join('')}</ol>`;
     $('#dTitle').textContent = u.name;
     const info = [
       ['Cédula', Number(u.doc).toLocaleString('es-CO')], ['Contacto', `${u.phone} · ${u.email}`], ['Cuenta', `${u.bank}, ${String(u.accType || '').toLowerCase()} ${u.acc}`],
@@ -252,7 +255,7 @@
       ['Informe de actividades', files.informe]
     ];
     const hist = (c.history || []).map(h => `<li><b>${esc(stageOf(h.stage).key === 'radicado' && h.stage === 'radicado' ? 'Radicado por el contratista' : h.label || stageOf(h.stage).label)}</b><span>${esc(h.by)} · ${fstamp(h.date)}</span>${h.note ? `<em>${esc(h.note)}</em>` : ''}</li>`).join('');
-    let html = `<dl class="info-grid">${info.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+    let html = stepper + (c.state === 'devuelto' ? '<p class="d-warn">Este cobro fue devuelto al contratista y espera su corrección.</p>' : '') + `<dl class="info-grid">${info.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
       <h3 class="d-h">Documentos</h3>
       <ul class="d-docs">${docs.map(([k, v]) => `<li><span>${esc(k)}</span><b>${v ? esc(v) : '<i>No adjunto</i>'}</b></li>`).join('')}</ul>
       <div class="drive-box ${ds.cls}">
@@ -272,7 +275,7 @@
         <label class="check"><input type="checkbox" required> El nombre y la cédula coinciden en todos los documentos.</label>
         <label class="check"><input type="checkbox" required> La retención está revisada: ${esc(ret.toLowerCase())}.</label>
         <p class="check-auto ${ds.cls}">${ds.cls === 'ok' ? '✓ Los documentos están guardados en el Drive.' : '✗ Falta guardar los documentos en el Drive (botón "Guardar en Drive" arriba).'}</p>
-        ${actions('Marcar como verificado')}
+        ${actions('✓ Aprobar radicación · pasa a Aprobación operativa')}
       </form>`;
     if (act && s.key === 'verificado') html += `
       <form class="d-form" novalidate data-act="aprobado_op">
@@ -284,7 +287,7 @@
              <label class="check"><input type="checkbox" required> El servicio se prestó según lo programado (${esc(c.event)}, ${fdate(c.from)} – ${fdate(c.to)}).</label>
              <label class="check"><input type="checkbox" id="d-trans"> Incluye transporte aprobado por operaciones.</label>`}
         <div class="field"><label for="d-val">Valor aprobado *</label><input id="d-val" inputmode="numeric" required value="${esc(money(c.value))}"></div>
-        ${actions('Aprobar servicio')}
+        ${actions('✓ Aprobar servicio · pasa a Autorización de pago')}
       </form>`;
     if (act && s.key === 'aprobado_op') {
       const ck = checks(u, c), ok = ck.every(x => x[0]);
@@ -297,7 +300,7 @@
         <h4 class="d-h4">Pagos anteriores del contratista</h4>
         ${prev.length ? `<table class="tbl mini"><tbody>${prev.map(x => `<tr><td class="rad">${esc(x.id)}</td><td>${x.type === 'reintegro' ? 'Reintegro' : 'Servicio'}</td><td class="num">${fdate(x.date)}</td><td class="num">${money(x.value)}</td><td><span class="pill ${stageOf(x.state).cls}">${esc(stageOf(x.state).label)}</span></td></tr>`).join('')}</tbody></table>` : '<p class="muted">Es su primer cobro.</p>'}
         ${ok ? '' : '<p class="d-warn">No se puede autorizar: hay validaciones sin cumplir. Devuelve el cobro con una observación.</p>'}
-        ${actions('Autorizar pago', !ok)}
+        ${actions('✓ Autorizar pago · pasa a Pagos', !ok)}
       </form>`;
     }
     if (act && s.key === 'autorizado') html += `
@@ -310,7 +313,7 @@
           <div class="field full"><label for="d-pref">Número de transacción o referencia *</label><input id="d-pref" required></div>
           <div class="field full"><label for="d-pfile">Soporte del pago *</label><input id="d-pfile" type="file" accept=".pdf,image/*" required></div>
         </div>
-        ${actions('Confirmar pago')}
+        ${actions('✓ Confirmar pago · queda Pagado')}
       </form>`;
     if (!act && s.key !== 'pagado' && s.key !== 'devuelto') html += `<p class="d-ro">Este cobro está en la etapa <b>${esc(s.label.toLowerCase())}</b>. Lo gestiona el perfil ${esc(ROLES[s.role].n + '. ' + ROLES[s.role].label)}.</p>`;
     if (c.payment) html += `<p class="d-paid">Pagado el ${fdate(c.payment.date)} por ${money(c.payment.value)} · referencia ${esc(c.payment.ref)} · soporte ${esc(c.payment.file)}.</p>`;
@@ -324,6 +327,15 @@
     });
     const form = $('#dBody .d-form');
     if (form) {
+      const approve = $('.btn-approve', form), msg = $('.ready-msg', form);
+      const missing = () => {
+        if (form.dataset.blocked) return 'Hay validaciones sin cumplir: devuelve el cobro con una observación.';
+        if (form.dataset.act === 'verificado' && !(users()[u.doc].claims.find(x => x.id === c.id).drive || {}).saved) return driveConf() ? 'Falta guardar los documentos en el Drive.' : 'Falta vincular el Drive y guardar los documentos.';
+        const left = $$('input[required]', form).filter(i => i.type === 'checkbox' ? !i.checked : i.type === 'file' ? !i.files.length : !i.value.trim()).length;
+        return left ? `Falta completar ${left} punto${left === 1 ? '' : 's'} de la revisión.` : '';
+      };
+      const paintReady = () => { const m = missing(); approve.setAttribute('aria-disabled', String(!!m)); msg.textContent = m || 'Todo listo: puedes aprobar y pasar el cobro a la siguiente etapa.'; msg.classList.toggle('ok', !m); };
+      form.addEventListener('input', paintReady); form.addEventListener('change', paintReady); paintReady();
       form.addEventListener('submit', e => { e.preventDefault(); act_(e.submitter && e.submitter.dataset.kind === 'back' ? 'back' : 'next'); });
       function act_(kind) {
         const note = $('.d-note', form).value.trim();
@@ -347,7 +359,8 @@
   }
   function actions(label, disabled) {
     return `<div class="field full"><label>Observación <span class="opt">(obligatoria si devuelves el cobro)</span></label><textarea class="d-note" placeholder="Qué debe corregir el contratista, o una nota interna."></textarea></div>
-      <div class="d-actions"><button class="btn btn-line" type="submit" data-kind="back">Devolver al contratista</button><button class="btn btn-cta" type="submit" data-kind="next"${disabled ? ' aria-disabled="true"' : ''}>${esc(label)}</button></div>`;
+      <p class="ready-msg" aria-live="polite"></p>
+      <div class="d-actions"><button class="btn btn-line" type="submit" data-kind="back">Devolver al contratista</button><button class="btn btn-cta btn-approve" type="submit" data-kind="next"${disabled ? ' aria-disabled="true"' : ''}>${esc(label)}</button></div>`;
   }
   function move(doc, id, state, note, label, extra = {}) {
     const r = updateClaim(doc, id, c => {

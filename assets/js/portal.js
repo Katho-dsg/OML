@@ -312,8 +312,27 @@
   /* ---------- Panel ---------- */
   /* Estados que ve el contratista (el panel administrativo usa las etapas internas) */
   const STATE = {
-    radicado: ['info', 'Radicado'], verificado: ['warn', 'En revisión'], aprobado_op: ['warn', 'En revisión'], revision: ['warn', 'En revisión'],
-    autorizado: ['brand', 'Pago autorizado'], aprobado: ['brand', 'Pago autorizado'], pagado: ['ok', 'Pagado'], devuelto: ['err', 'Devuelto']
+    radicado: ['info', 'En radicación'], verificado: ['warn', 'En revisión'], revision: ['warn', 'En revisión'],
+    aprobado_op: ['brand', 'Aprobando el pago'], autorizado: ['brand', 'Pago aprobado'], aprobado: ['brand', 'Pago aprobado'],
+    pagado: ['ok', 'Pagado'], devuelto: ['err', 'Devuelto']
+  };
+  /* Avance del cobro en 4 pasos, según la etapa interna del panel administrativo */
+  const STEPS = ['Radicación', 'Revisión', 'Aprobación del pago', 'Pagado'];
+  const STEP_TEXT = {
+    radicado: [0, 'OML está revisando tus documentos (radicación).'],
+    verificado: [1, 'Tus documentos están completos. Operaciones está revisando el servicio que prestaste.'],
+    revision: [1, 'Operaciones está revisando el servicio que prestaste.'],
+    aprobado_op: [2, 'Tu servicio fue aprobado. Están aprobando tu pago.'],
+    autorizado: [3, 'Tu pago fue aprobado y está programado. Pronto verás la confirmación.'],
+    aprobado: [3, 'Tu pago fue aprobado y está programado.'],
+    pagado: [4, '']
+  };
+  const progressRow = c => {
+    const [idx, text] = STEP_TEXT[c.state] || STEP_TEXT.radicado;
+    const tr = document.createElement('tr'); tr.className = 'progress-row';
+    tr.innerHTML = `<td colspan="6"><ol class="c-steps">${STEPS.map((n, k) => `<li class="${idx > k || c.state === 'pagado' ? 'done' : idx === k ? 'cur' : ''}"><span>${idx > k || c.state === 'pagado' ? '✓' : k + 1}</span>${n}</li>`).join('')}</ol>${text ? '<p></p>' : ''}</td>`;
+    if (text) $('p', tr).textContent = c.type === 'reintegro' ? text.replace('el servicio que prestaste', 'tus gastos').replace('Tu servicio fue aprobado', 'Tus gastos fueron aprobados') : text;
+    return tr;
   };
   function renderPanel() {
     if (!current) return;
@@ -333,6 +352,7 @@
       const pill = $('span', t[5]); pill.className = 'pill ' + cls; pill.textContent = label;
       body.appendChild(tr);
       const last = (c.history || []).slice(-1)[0];
+      if (c.state !== 'devuelto' && c.state !== 'pagado') body.appendChild(progressRow(c));
       if (c.state === 'devuelto' && last && last.note) {
         const nr = document.createElement('tr'); nr.className = 'note-row';
         nr.innerHTML = '<td colspan="6"><b>Observación de OML:</b> <span></span></td>';
