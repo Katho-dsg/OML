@@ -17,6 +17,7 @@
   --gutter-r:max(16px, env(safe-area-inset-right, 0px));
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth}
 body{background:var(--negro);color:var(--hueso);font:400 16px/1.6 var(--f-body);-webkit-font-smoothing:antialiased}
 a{color:inherit}
@@ -709,3 +710,18 @@ video.ph{background:var(--grafito)}
 .tope-alert.ok{background:#E6F4EC;color:#14613E}
 #pilaField .tope-alert{margin:2px 0 4px}
 .tope-msg.ok{color:#14613E}
+
+/* Recordatorio del cierre del 25 */
+.cut-note{display:flex;gap:16px;align-items:center;margin-top:28px;padding:16px 18px;border:1px solid rgba(95,196,168,.35);border-radius:10px;background:rgba(58,122,104,.14);max-width:620px}
+.cut-day{flex:none;width:76px;text-align:center;border-radius:8px;background:var(--verde);color:#fff;padding:8px 6px 9px;font:600 11px/1.1 var(--f-body)}
+.cut-day b{display:block;font:800 30px/1 var(--f-display);margin-bottom:2px}
+.cut-note p{margin:0;color:#D7DDDB;font-size:14.5px}
+.cut-note b{color:#fff}
+.cut-next{display:block;margin-top:4px;color:var(--verde-luz);font-weight:600}
+.cut-mini{margin:0 0 18px;padding:10px 12px;border-radius:8px;background:#E5F0EC;color:#14523F;font-size:13.5px}
+.nota{display:flex;gap:14px;align-items:flex-start;margin:0 0 20px;padding:16px 18px;border-radius:10px;background:#FFF8E8;border:1px solid #F1D9A6;color:#5C410D}
+.nota p{margin:0;font-size:14.5px}
+.nota-tag{flex:none;font:700 11px/1 var(--f-body);letter-spacing:.12em;text-transform:uppercase;background:var(--ambar);color:#141008;padding:6px 9px;border-radius:999px;margin-top:1px}
+.nota.urgent{background:#FBE9E9;border-color:#F0C4C4;color:#7E2222}
+.nota.urgent .nota-tag{background:var(--p-err);color:#fff}
+@media (max-width:560px){.cut-note{align-items:flex-start}.cut-day{width:62px}.nota{flex-direction:column;gap:8px}}

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="assets/css/oml.css?v=03a20d51">
+<link rel="stylesheet" href="assets/css/oml.css?v=b6bc42a6">
 </head>
 <body class="portal-body">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -72,6 +72,10 @@
             <a class="btn btn-cta" href="#ingresar">Ingresar <svg><use href="#i-arrow"/></svg></a>
             <a class="btn btn-line" href="#registro">Es mi primera vez</a>
           </div>
+          <div class="cut-note" role="note">
+            <span class="cut-day" aria-hidden="true"><b>25</b>de cada mes</span>
+            <p><b>Recuerda:</b> el cierre de radicación de facturas y cuentas de cobro es el <b>25 de cada mes</b>. Lo que radiques hasta esa fecha entra en la revisión y programación de pago del periodo. <span class="cut-next" data-cut></span></p>
+          </div>
         </div>
         <div class="who">
           <b>¿Para quién es?</b>
@@ -87,7 +91,7 @@
           <h2 class="p-title">Tres pasos para cobrar</h2>
           <ol class="steps3">
             <li><h3>Ingresa o regístrate</h3><p>Entras con tu cédula y un código que te llega al correo. La primera vez creas tu perfil.</p></li>
-            <li><h3>Sube tus documentos</h3><p>Cuenta de cobro y planilla del periodo. Tus documentos fijos quedan guardados.</p></li>
+            <li><h3>Sube tus documentos</h3><p>Tu cuenta de cobro. Tus documentos fijos quedan guardados y la planilla PILA solo se pide al llegar al tope del periodo.</p></li>
             <li><h3>Sigue tu pago</h3><p>Recibes un número de radicado y ves el estado: radicado, en revisión, aprobado y pagado.</p></li>
           </ol>
         </div>
@@ -112,7 +116,7 @@
               <p>PDF, JPG o PNG de máximo 10 MB. Puedes tomar una foto con el celular.</p>
               <ul class="doclist">
                 <li><svg><use href="#i-doc"/></svg><span>Cuenta de cobro<small>O la generamos por ti con tus datos</small></span></li>
-                <li><svg><use href="#i-doc"/></svg><span>Planilla de seguridad social (PILA)<small>La del periodo que cobras</small></span></li>
+                <li><svg><use href="#i-doc"/></svg><span>Planilla de seguridad social (PILA)<small>Solo cuando llegues a $ 1.700.000 cobrados en el periodo (corte el 25 de cada mes)</small></span></li>
                 <li><svg><use href="#i-doc"/></svg><span>Informe de actividades<small>Solo si OML lo pide</small></span></li>
               </ul>
             </div>
@@ -146,6 +150,7 @@
           <a class="linkish" href="#inicio">← Volver</a>
           <div data-login="1">
             <h2>Ingresar</h2>
+            <p class="cut-mini" role="note"><b>Cierre de radicación: 25 de cada mes.</b> <span data-cut></span></p>
             <p class="sub">Escribe tu número de cédula y te enviamos un código de acceso a tu correo. No necesitas contraseña.</p>
             <form class="stack" id="loginA" novalidate>
               <div class="field">
@@ -266,15 +271,19 @@
           </div>
           <a class="linkish" href="#inicio" id="logout">Cerrar sesión</a>
         </div>
+        <div class="nota" id="cutPanel" role="note">
+          <span class="nota-tag">Nota</span>
+          <p><b>Recuerda que tienes plazo hasta el <span id="cutDate">25</span> para radicar tu cuenta de cobro y solicitar el pago de este periodo.</b> <span id="cutLeft"></span> Lo que radiques después entra en el siguiente periodo.</p>
+        </div>
         <div class="dash">
           <div>
             <div class="cta-card">
               <h2>¿Trabajaste en un evento?</h2>
-              <p>Radica tu cobro en tres pasos. La planilla PILA solo se pide cuando llegas al tope mensual de $ 1.700.000.</p>
+              <p>Radica tu cobro en tres pasos. La planilla PILA solo se pide cuando llegas al tope de $ 1.700.000 en el periodo (corte el 25 de cada mes).</p>
               <a class="btn btn-cta" href="#radicar">Radicar nuevo cobro <svg><use href="#i-arrow"/></svg></a>
             </div>
             <div class="p-card tope-card" id="topeCard">
-              <div class="tope-head"><h3>Tope mensual</h3><span id="topeMonth"></span></div>
+              <div class="tope-head"><h3>Tope del periodo</h3><span id="topeMonth"></span></div>
               <div class="tope-bar" aria-hidden="true"><span id="topeFill"></span></div>
               <p class="tope-nums"><b id="topeUsed">$ 0</b> de $ 1.700.000</p>
               <p class="tope-msg" id="topeMsg"></p>
@@ -364,10 +373,10 @@
                   <div class="field" id="ccField"><label for="c-f1">Cuenta de cobro <span class="req" aria-hidden="true">*</span></label>
                     <label class="file"><svg><use href="#i-up"/></svg><span><span class="file-name" data-empty="Sube un archivo o toma una foto">Sube un archivo o toma una foto</span><small>PDF, JPG o PNG · máx. 10 MB</small></span><input id="c-f1" type="file" accept=".pdf,image/*" required></label>
                     <span class="err">Sube tu cuenta de cobro o marca la opción para generarla.</span></div>
-                  <div class="field" id="pilaField"><label for="c-f2">Planilla de seguridad social (PILA) del periodo <span class="req" aria-hidden="true" id="pilaReq">*</span><span class="opt" id="pilaOpt"></span></label>
+                  <div class="field" id="pilaField" hidden><label for="c-f2">Planilla de seguridad social (PILA) del periodo <span class="req" aria-hidden="true">*</span></label>
                     <p class="tope-alert" id="pilaNote"></p>
                     <label class="file"><svg><use href="#i-up"/></svg><span><span class="file-name" data-empty="Sube un archivo o toma una foto">Sube un archivo o toma una foto</span><small>PDF, JPG o PNG · máx. 10 MB</small></span><input id="c-f2" type="file" accept=".pdf,image/*"></label>
-                    <span class="err">Llegaste al tope mensual: sube la planilla PILA del periodo para poder radicar.</span></div>
+                    <span class="err">Llegaste al tope: sube tu planilla PILA para poder radicar.</span></div>
                   <div class="field"><label for="c-f3">Informe de actividades <span class="opt">(solo si OML lo pidió)</span></label>
                     <label class="file"><svg><use href="#i-up"/></svg><span><span class="file-name" data-empty="Sube un archivo o toma una foto">Sube un archivo o toma una foto</span><small>PDF, JPG o PNG · máx. 10 MB</small></span><input id="c-f3" type="file" accept=".pdf,image/*"></label></div>
                 </div>
@@ -438,6 +447,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="assets/js/oml.js?v=25a00625"></script>
 <script src="assets/js/docverify.js?v=f329a531"></script>
-<script src="assets/js/portal.js?v=2ac7691b"></script>
+<script src="assets/js/portal.js?v=a48294a6"></script>
 </body>
 </html>
