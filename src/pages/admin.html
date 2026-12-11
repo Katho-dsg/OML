@@ -58,27 +58,31 @@
 
   <!-- ===================== PANEL ===================== -->
   <div class="aview" data-aview="panel">
-    <section class="p-sec">
-      <div class="wrap">
-        <div class="dash-head">
-          <div>
-            <span class="label" id="aRoleLabel">Panel administrativo</span>
-            <h1>Hola, <span id="aName"></span></h1>
-            <p id="aRoleDesc"></p>
-          </div>
-          <div class="head-actions">
-            <button class="btn btn-line" type="button" id="aSeed">Cargar cobros de ejemplo</button>
-            <button class="linkish" type="button" id="aLogout">Cerrar sesión</button>
-          </div>
+    <div class="admin-shell">
+      <aside class="side" aria-label="Secciones del panel">
+        <div class="side-top">
+          <span class="side-kicker">Panel administrativo</span>
+          <span class="side-role" id="aRoleLabel"></span>
         </div>
+        <nav class="side-nav" id="aSide"></nav>
+        <div class="side-foot">
+          <div class="side-user"><span class="avatar" id="aAvatar" aria-hidden="true"></span><span><b id="aName"></b><small id="aMail"></small></span></div>
+          <button class="side-btn" type="button" id="aSeed"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Cargar cobros de ejemplo</button>
+          <button class="side-btn" type="button" id="aLogout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Cerrar sesión</button>
+        </div>
+      </aside>
 
+      <section class="admin-main">
+        <header class="main-head">
+          <span class="label" id="aStep"></span>
+          <h1 id="aListTitle"></h1>
+          <p id="aListDesc"></p>
+          <p class="ro-tag" id="aReadOnly" hidden>Solo lectura: esta etapa la gestiona otro perfil.</p>
+        </header>
         <div class="pipeline" id="aPipeline" aria-label="Cobros por etapa"></div>
-
-        <div class="tabs stage-tabs" role="tablist" id="aTabs"></div>
-
         <div class="p-card">
           <div class="list-head">
-            <div><h3 id="aListTitle"></h3><p class="muted" id="aListDesc"></p></div>
+            <p class="muted" id="aCount"></p>
             <input type="search" id="aSearch" placeholder="Buscar por contratista, cédula o radicado" aria-label="Buscar cobros">
           </div>
           <div class="tbl-wrap">
@@ -88,8 +92,8 @@
             </table>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   </div>
 
   <!-- ===================== DETALLE DEL COBRO ===================== -->

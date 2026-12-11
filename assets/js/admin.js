@@ -117,15 +117,25 @@
   let tab = null, filter = null;
   function show() {
     $$('.aview').forEach(v => v.classList.toggle('on', v.dataset.aview === (admin ? 'panel' : 'acceso')));
+    document.body.classList.toggle('admin-app', !!admin);
     window.scrollTo(0, 0);
     if (!admin) return;
     const r = ROLES[admin.role];
-    $('#aName').textContent = admin.name.split(' ')[0];
+    $('#aName').textContent = admin.name;
+    $('#aMail').textContent = admin.email;
+    $('#aAvatar').textContent = admin.name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
     $('#aRoleLabel').textContent = r.n ? `Perfil ${r.n} · ${r.label}` : r.label;
-    $('#aRoleDesc').textContent = r.desc;
     if (!tab) tab = r.stage || 'todos';
     render();
   }
+  const ICON = {
+    radicado: '<path d="M7 3h7l5 5v13H7z M14 3v5h5 M10 13h6 M10 17h4" />',
+    verificado: '<path d="M8 7h8M8 12h8M8 17h5"/><rect x="4" y="3" width="16" height="18" rx="2"/>',
+    aprobado_op: '<path d="M5 12.5l4.5 4.5L19 7.5"/><circle cx="12" cy="12" r="9.5"/>',
+    autorizado: '<path d="M4 7h16v12H4z M4 11h16 M8 15h3"/>',
+    todos: '<path d="M4 6h16M4 12h16M4 18h16"/>'
+  };
+  const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
   const canAct = stageKey => admin && (admin.role === 'general' || ROLES[admin.role].stage === stageKey);
 
   function render() {
@@ -136,11 +146,14 @@
       return `<button type="button" class="pipe ${s.cls}${filter === s.key ? ' on' : ''}" data-filter="${s.key}"><b>${n}</b><span>${s.label}</span></button>`;
     }).join('');
     $$('#aPipeline .pipe').forEach(b => b.addEventListener('click', () => { tab = 'todos'; filter = filter === b.dataset.filter ? null : b.dataset.filter; render(); }));
-    // Pestañas: la etapa de su perfil (o las cuatro) y todos los cobros
-    const mine = admin.role === 'general' ? STAGES.slice(0, 4) : STAGES.filter(s => s.role === admin.role);
-    const tabs = [...mine.map(s => ({ key: s.key, label: `${ROLES[s.role].n}. ${ROLES[s.role].label}`, n: list.filter(x => stageOf(x.c.state).key === s.key).length })), { key: 'todos', label: 'Todos los cobros', n: list.length }];
-    $('#aTabs').innerHTML = tabs.map(t => `<button type="button" role="tab" class="tab${tab === t.key ? ' on' : ''}" data-stab="${t.key}" aria-selected="${tab === t.key}">${esc(t.label)} <em>${t.n}</em></button>`).join('');
-    $$('#aTabs [data-stab]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.stab; filter = null; render(); }));
+    // Barra lateral: las cuatro etapas y todos los cobros
+    const items = [...STAGES.slice(0, 4).map(s => ({ key: s.key, n: ROLES[s.role].n, label: ROLES[s.role].label, count: list.filter(x => stageOf(x.c.state).key === s.key).length, mine: canAct(s.key) })),
+      { key: 'todos', n: null, label: 'Todos los cobros', count: list.length, mine: true }];
+    $('#aSide').innerHTML = items.map(t => `<button type="button" class="side-item${tab === t.key ? ' on' : ''}${t.key === 'todos' ? ' sep' : ''}" data-stab="${t.key}" aria-current="${tab === t.key ? 'page' : 'false'}">
+        ${icon(t.key)}<span class="si-text">${t.n ? `<small>Etapa ${t.n}</small>` : '<small>Vista general</small>'}${esc(t.label)}</span>
+        <em class="${t.count && t.key !== 'todos' && t.mine ? 'hot' : ''}">${t.count}</em>${t.mine ? '' : '<i class="lock" title="Solo lectura">Solo lectura</i>'}</button>`).join('');
+    $$('#aSide [data-stab]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.stab; filter = null; $('#aSearch').value = ''; render(); window.scrollTo(0, 0); }));
+    $('#aPipeline').hidden = tab !== 'todos';
     // Lista
     const q = $('#aSearch').value.trim().toLowerCase();
     let rows = list;
@@ -148,8 +161,11 @@
     if (tab === 'todos' && filter) rows = rows.filter(x => stageOf(x.c.state).key === filter);
     if (q) rows = rows.filter(x => [x.c.id, x.u.name, x.u.doc, x.c.event].join(' ').toLowerCase().includes(q));
     const st = STAGES.find(s => s.key === tab);
-    $('#aListTitle').textContent = tab === 'todos' ? (filter ? `Todos los cobros · ${stageOf(filter).label}` : 'Todos los cobros') : `${ROLES[st.role].n}. ${ROLES[st.role].label}`;
-    $('#aListDesc').textContent = tab === 'todos' ? 'Vista general de los cobros y la etapa en que está cada uno.' : `${ROLES[st.role].desc} Abre un cobro para revisarlo.`;
+    $('#aStep').textContent = tab === 'todos' ? 'Vista general' : `Etapa ${ROLES[st.role].n} de 4`;
+    $('#aListTitle').textContent = tab === 'todos' ? (filter ? `Todos los cobros · ${stageOf(filter).label}` : 'Todos los cobros') : ROLES[st.role].label;
+    $('#aListDesc').textContent = tab === 'todos' ? 'La etapa en que está cada cobro. Toca un contador para filtrar.' : `${ROLES[st.role].desc} Abre un cobro para revisarlo.`;
+    $('#aReadOnly').hidden = tab === 'todos' || canAct(tab);
+    $('#aCount').textContent = `${rows.length} cobro${rows.length === 1 ? '' : 's'}${q ? ' que coinciden con la búsqueda' : ''}`;
     $('#aRows').innerHTML = rows.length ? rows.map(({ u, c }) => {
       const s = stageOf(c.state);
       return `<tr><td class="rad">${esc(c.id)}</td><td><b>${esc(u.name)}</b><small class="sub-cell">C.C. ${esc(Number(u.doc).toLocaleString('es-CO'))}</small></td>
