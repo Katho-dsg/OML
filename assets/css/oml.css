@@ -920,3 +920,7 @@ footer .logo img{display:block;height:88px;width:auto}
 .progress-row p{margin:8px 0 0;font-size:13px;color:var(--p-mute)}
 .tbl tr:has(+ .progress-row) td,.tbl tr:has(+ .note-row) td{border-bottom:0}
 @media (max-width:560px){.d-steps{grid-template-columns:1fr 1fr}}
+
+.verify.manual{color:#7A4E0E;background:#FFF8E8;padding:10px 12px;border-radius:6px}
+.verify.manual::before{content:"⚠ ";font-weight:700}
+.p-area .file.has-file:has(+ .verify.manual){border-color:var(--p-warn);background:#FFFBF2}

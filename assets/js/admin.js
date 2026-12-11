@@ -230,6 +230,7 @@
     return out;
   }
 
+  const manualTag = d => d && d.check === 'manual' ? ' · ⚠ revisar a mano' : '';
   function openDrawer(doc, id) {
     const u = users()[doc]; const c = u && u.claims.find(x => x.id === id); if (!c) return;
     const s = stageOf(c.state), act = canAct(s.key);
@@ -250,8 +251,8 @@
       ['Observaciones del contratista', c.notes || '—']
     ];
     const docs = [
-      ['Cédula', u.docs?.cedula?.file], ['RUT', rut.file ? `${rut.file} · actividad ${rut.ciiu} · vence ${fdate(addYear(rut.date))}` : null],
-      ['Certificación bancaria', u.docs?.banco?.file], ['Cuenta de cobro', files.cuenta], ['Planilla PILA', files.pila || (u.docs?.pila ? `${u.docs.pila.file} (vigente hasta ${fdate(u.docs.pila.expires)})` : null)],
+      ['Cédula', u.docs?.cedula?.file && u.docs.cedula.file + manualTag(u.docs.cedula)], ['RUT', rut.file ? `${rut.file} · actividad ${rut.ciiu} · vence ${fdate(addYear(rut.date))}${manualTag(rut)}` : null],
+      ['Certificación bancaria', u.docs?.banco?.file && u.docs.banco.file + manualTag(u.docs.banco)], ['Cuenta de cobro', files.cuenta], ['Planilla PILA', files.pila || (u.docs?.pila ? `${u.docs.pila.file} (vigente hasta ${fdate(u.docs.pila.expires)})` : null)],
       ['Informe de actividades', files.informe]
     ];
     const hist = (c.history || []).map(h => `<li><b>${esc(stageOf(h.stage).key === 'radicado' && h.stage === 'radicado' ? 'Radicado por el contratista' : h.label || stageOf(h.stage).label)}</b><span>${esc(h.by)} · ${fstamp(h.date)}</span>${h.note ? `<em>${esc(h.note)}</em>` : ''}</li>`).join('');
@@ -272,6 +273,7 @@
       <form class="d-form" novalidate data-act="verificado">
         <h3 class="d-h">1. Radicación: verificar</h3>
         <label class="check"><input type="checkbox" required> Los documentos están completos y legibles.</label>
+        ${['cedula', 'rut', 'banco'].some(k => u.docs?.[k]?.check === 'manual') ? '<p class="check-auto warn">⚠ Uno o más documentos no se pudieron leer automáticamente: compara el nombre y la cédula a mano antes de marcar.</p>' : ''}
         <label class="check"><input type="checkbox" required> El nombre y la cédula coinciden en todos los documentos.</label>
         <label class="check"><input type="checkbox" required> La retención está revisada: ${esc(ret.toLowerCase())}.</label>
         <p class="check-auto ${ds.cls}">${ds.cls === 'ok' ? '✓ Los documentos están guardados en el Drive.' : '✗ Falta guardar los documentos en el Drive (botón "Guardar en Drive" arriba).'}</p>

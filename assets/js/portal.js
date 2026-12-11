@@ -213,30 +213,43 @@
     const v = $('#v-' + id); if (!v) return; v.className = 'verify' + (cls ? ' ' + cls : ''); v.textContent = text || '';
     $('#' + id)?.closest('.file')?.classList.toggle('bad', cls === 'bad');
   }
+  const lastCheck = {};
   function readOf(input) {
     const f = input.files[0]; if (!f) return null;
     const cached = reads.get(input.id);
     if (cached && cached.file === f) return cached.pr;
-    const pr = window.omlDocs ? window.omlDocs.readText(f).catch(() => null) : Promise.resolve(null);
+    const pr = window.omlDocs ? window.omlDocs.readAll(f).catch(() => null) : Promise.resolve(null);
     reads.set(input.id, { file: f, pr });
     return pr;
   }
-  function judge(text, label, who) {
-    if (text == null) return { ok: false, msg: `No pudimos leer ${label}. Sube el PDF original o una foto nítida y completa del documento.` };
-    const m = window.omlDocs.match(text, who.name, who.doc);
-    if (!m.readable) return { ok: false, msg: `No pudimos leer ${label}. Sube el PDF original o una foto nítida y completa del documento.` };
+  /* Resultado: ok (coincide), manual (foto o escaneo que no se pudo confirmar: OML lo revisa a mano)
+     o bloqueado (documento digital con otro nombre u otra cédula) */
+  async function judge(res, label, who) {
+    const manual = extra => ({ ok: true, manual: true, msg: `No pudimos confirmar automáticamente ${extra} en ${label}: la foto o el escaneo no se leyó con claridad. Puedes continuar; OML lo revisará manualmente. Si prefieres, sube una imagen más nítida.` });
+    if (!res || !window.omlDocs) return manual('el nombre y la cédula');
+    let m = window.omlDocs.match(res.text, who.name, who.doc);
+    if (res.digital && !(m.readable && m.nameOk && m.docOk)) {
+      res = await window.omlDocs.readImagesToo(res).catch(() => res);
+      m = window.omlDocs.match(res.text, who.name, who.doc);
+    }
+    if (m.readable && m.nameOk && m.docOk) return { ok: true, msg: 'Nombre y cédula coinciden con tu registro.' };
     const bad = [];
-    if (!m.nameOk) bad.push(`el nombre (no encontramos "${m.missing.join(' ')}")`);
-    if (!m.docOk) bad.push(`la cédula ${Number(who.doc).toLocaleString('es-CO')}`);
-    if (bad.length) return { ok: false, msg: `En ${label} no coincide ${bad.join(' ni ')}. El nombre y la cédula deben ser exactamente los mismos de tu registro.` };
-    return { ok: true, msg: 'Nombre y cédula coinciden con tu registro.' };
+    if (!m.readable || !m.nameOk) bad.push(m.readable ? `el nombre (no encontramos "${m.missing.join(' ')}")` : 'el nombre');
+    if (!m.readable || !m.docOk) bad.push(`la cédula ${Number(who.doc).toLocaleString('es-CO')}`);
+    // Se bloquea si el documento tiene texto digital con números de identificación (se leyó con certeza)
+    // o si el OCR leyó claramente otro nombre y otro número; si no, queda para revisión manual.
+    const sure = res.digital || window.omlDocs.ids(res.native).length > 0;
+    const otherPerson = m.readable && m.missing.length === m.total && !m.docOk && window.omlDocs.ids(res.text).length > 0;
+    if (sure || otherPerson) return { ok: false, msg: `En ${label} no coincide ${bad.join(' ni ')}. El nombre y la cédula deben ser exactamente los mismos de tu registro.` };
+    return manual(bad.join(' ni '));
   }
   async function verifyInput(input, who) {
     const label = DOC_LABEL[input.id] || 'el documento';
     if (!input.files[0]) return false;
     showV(input.id, 'wait', `Leyendo ${label}… puede tardar unos segundos.`);
-    const r = judge(await readOf(input), label, who);
-    showV(input.id, r.ok ? 'ok' : 'bad', r.msg);
+    const r = await judge(await readOf(input), label, who);
+    showV(input.id, r.manual ? 'manual' : r.ok ? 'ok' : 'bad', r.msg);
+    lastCheck[input.id] = r.manual ? 'manual' : r.ok ? 'ok' : 'bad';
     return r;
   }
   async function verifyAll(ids, who) {
@@ -300,7 +313,7 @@
       name: $('#r-name').value.trim(), doc: digits($('#r-doc').value), phone: $('#r-phone').value.trim(),
       email: $('#r-email').value.trim(), city: $('#r-city').value.trim(),
       bank: $('#r-bank').value, accType: $('#r-type').value, acc: '•••' + digits($('#r-acc').value).slice(-4),
-      docs: { cedula: { file: $('#r-f1').files[0].name, date: d }, rut: { file: $('#r-f2').files[0].name, date: regRut.date, ciiu: regRut.ciiu, acts: regRut.acts, uploaded: d }, banco: { file: $('#r-f3').files[0].name, date: d } },
+      docs: { cedula: { file: $('#r-f1').files[0].name, date: d, check: lastCheck['r-f1'] }, rut: { file: $('#r-f2').files[0].name, date: regRut.date, ciiu: regRut.ciiu, acts: regRut.acts, uploaded: d, check: lastCheck['r-f2'] }, banco: { file: $('#r-f3').files[0].name, date: d, check: lastCheck['r-f3'] } },
       claims: [], created: d
     };
     putUser(u); setSession(u);
@@ -396,10 +409,10 @@
         const f = e.target.files[0]; if (!f) return;
         if (f.size > MAX_MB * 1024 * 1024) { say(`El archivo pesa más de ${MAX_MB} MB.`); e.target.value = ''; return; }
         say(`Leyendo ${label.toLowerCase()}…`);
-        const text = await (window.omlDocs ? window.omlDocs.readText(f).catch(() => null) : null);
-        const r = judge(text, key === 'cedula' ? 'la cédula' : 'la certificación bancaria', profileWho());
+        const res = await (window.omlDocs ? window.omlDocs.readAll(f).catch(() => null) : null);
+        const r = await judge(res, key === 'cedula' ? 'la cédula' : 'la certificación bancaria', profileWho());
         if (!r.ok) { say(r.msg); e.target.value = ''; renderPanel(); return; }
-        current.docs[key] = { file: f.name, date: today() }; putUser(current); renderPanel();
+        current.docs[key] = { file: f.name, date: today(), check: r.manual ? 'manual' : 'ok' }; putUser(current); renderPanel();
         say(`${label} actualizada. ${r.msg}`);
       });
       list.appendChild(li);
@@ -418,7 +431,7 @@
     const v = await verifyInput($('#u-f2'), profileWho());
     btn.disabled = false; btn.textContent = 'Guardar RUT';
     if (!v || !v.ok) { say('El nombre y la cédula del RUT deben coincidir con tu registro.'); return; }
-    current.docs.rut = { file: $('#u-f2').files[0].name, date: r.date, ciiu: r.ciiu, acts: r.acts, uploaded: today() };
+    current.docs.rut = { file: $('#u-f2').files[0].name, date: r.date, ciiu: r.ciiu, acts: r.acts, uploaded: today(), check: v.manual ? 'manual' : 'ok' };
     putUser(current); closeRut(); renderPanel();
     say('RUT actualizado.');
   });
