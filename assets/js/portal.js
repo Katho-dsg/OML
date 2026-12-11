@@ -299,13 +299,14 @@
     $('#uSub').textContent = `Cédula ${current.doc} · ${current.bank}, cuenta ${current.accType.toLowerCase()} ${current.acc}`;
     const body = $('#claims');
     body.innerHTML = '';
-    if (!current.claims.length) body.innerHTML = '<tr><td colspan="5" class="empty">Todavía no tienes cobros radicados.</td></tr>';
+    if (!current.claims.length) body.innerHTML = '<tr><td colspan="6" class="empty">Todavía no tienes cobros radicados.</td></tr>';
     current.claims.forEach(c => {
       const tr = document.createElement('tr');
-      tr.innerHTML = '<td class="rad"></td><td></td><td class="num"></td><td class="num"></td><td><span></span></td>';
+      tr.innerHTML = '<td class="rad"></td><td></td><td></td><td class="num"></td><td class="num"></td><td><span></span></td>';
       const t = $$('td', tr); const [cls, label] = STATE[c.state] || STATE.radicado;
-      t[0].textContent = c.id; t[1].textContent = c.event; t[2].textContent = fdate(c.date); t[3].textContent = money(c.value);
-      const pill = $('span', t[4]); pill.className = 'pill ' + cls; pill.textContent = label;
+      t[0].textContent = c.id; t[1].textContent = c.type === 'reintegro' ? 'Reintegro' : 'Servicio';
+      t[2].textContent = c.event; t[3].textContent = fdate(c.date); t[4].textContent = money(c.value);
+      const pill = $('span', t[5]); pill.className = 'pill ' + cls; pill.textContent = label;
       body.appendChild(tr);
     });
     const list = $('#docsList'); list.innerHTML = '';
@@ -399,7 +400,7 @@
 
   /* Estado del tope para el periodo del cobro, sumando el valor que se está radicando */
   function topeState(u, end, value) {
-    const used = (u.claims || []).filter(c => claimPeriod(c) === end).reduce((acc, c) => acc + (Number(c.value) || 0), 0);
+    const used = (u.claims || []).filter(c => c.type !== 'reintegro' && claimPeriod(c) === end).reduce((acc, c) => acc + (Number(c.value) || 0), 0);
     const total = used + (Number(value) || 0), covered = pilaCovers(u, end);
     const level = total >= TOPE ? 'full' : total >= TOPE * ALERTA ? 'near' : 'ok';
     return { end, before: used, total, level, needPila: total >= TOPE && !covered, pilaDone: covered };
@@ -418,15 +419,24 @@
     const fill = $('#topeFill'); fill.style.width = Math.min(100, st.total / TOPE * 100) + '%'; fill.className = st.level;
     const msg = $('#topeMsg'); msg.className = 'tope-msg ' + (st.level === 'full' && st.pilaDone ? 'ok' : st.level); msg.textContent = topeText(st, false);
   }
+  /* Tipo de cobro: solo la prestación de servicio hace base para planilla */
+  const claimType = () => ($('input[name="c-type"]:checked') || {}).value || null;
+  const isReintegro = () => claimType() === 'reintegro';
+  const concepts = () => $$('input[name="c-concept"]:checked').map(c => c.value);
   function radTope() {
     if (!current) return null;
-    return topeState(current, periodEnd($('#c-to').value || today()), digits($('#c-val').value));
+    const st = topeState(current, periodEnd($('#c-to').value || today()), isReintegro() ? 0 : digits($('#c-val').value));
+    if (isReintegro()) st.needPila = false;
+    return st;
   }
   function paintTope() {
     const st = radTope(), box = $('#topeAlert');
     const has = digits($('#c-val').value) && st;
     box.hidden = !has;
-    if (has) { box.className = 'full tope-alert ' + (st.pilaDone && st.level === 'full' ? 'ok' : st.level); box.textContent = topeText(st, true); }
+    if (has && isReintegro()) {
+      box.className = 'full tope-alert ok';
+      box.textContent = `Los reintegros de viáticos, alimentación y transporte no hacen base para planilla ni suman al tope. En prestación de servicio llevas ${money(st.total)} de ${money(TOPE)} en el periodo ${periodLabel(st.end)}.`;
+    } else if (has) { box.className = 'full tope-alert ' + (st.pilaDone && st.level === 'full' ? 'ok' : st.level); box.textContent = topeText(st, true); }
   }
   /* El campo de la planilla solo aparece cuando se llega al tope y no hay planilla vigente */
   function paintPila() {
@@ -439,6 +449,12 @@
     } else { field.classList.remove('invalid'); inp.value = ''; }
   }
   ['input', 'change'].forEach(ev => { $('#c-val').addEventListener(ev, paintTope); $('#c-to').addEventListener(ev, paintTope); });
+  $$('input[name="c-type"]').forEach(r => r.addEventListener('change', () => {
+    $('#c-type-f').classList.remove('invalid');
+    $('#c-concepts-f').hidden = !isReintegro();
+    paintTope();
+  }));
+  $$('input[name="c-concept"]').forEach(c => c.addEventListener('change', () => $('#c-concepts-f').classList.remove('invalid')));
 
   /* ---------- Radicar ---------- */
   const rad = $('#radForm'); rad.dataset.final = 'Enviar cobro';
@@ -456,6 +472,8 @@
   const radW = wizard(rad, (i, phase) => {
     if (phase === 'leave' && i === 1 && !rutStatus(current.docs.rut).ok) { say('Actualiza tu RUT en Mis documentos para poder radicar.'); return false; }
     if (phase === 'leave' && i === 0) {
+      if (!claimType()) { $('#c-type-f').classList.add('invalid'); $('input[name="c-type"]').focus(); say('Elige si es prestación de servicio o reintegro de gastos.'); return false; }
+      if (isReintegro() && !concepts().length) { $('#c-concepts-f').classList.add('invalid'); $('input[name="c-concept"]').focus(); say('Marca qué gastos vas a reintegrar.'); return false; }
       const from = $('#c-from').value, to = $('#c-to').value;
       if (to < from) { setErr($('#c-to'), 'La fecha final no puede ser anterior a la fecha de inicio.'); $('#c-to').focus(); return false; }
       if (to > today()) { setErr($('#c-to'), 'Solo puedes cobrar días que ya trabajaste.'); $('#c-to').focus(); return false; }
@@ -464,17 +482,19 @@
     if (!phase && i === 1) paintPila();
     if (phase || i !== 2) return;
     const rows = [
+      ['Tipo de cobro', isReintegro() ? `Reintegro de gastos: ${concepts().join(', ').toLowerCase()}` : 'Prestación de servicio'],
       ['Evento', $('#c-ev').value],
       ['Fechas trabajadas', `${fdate($('#c-from').value)} – ${fdate($('#c-to').value)}`],
       ['Valor a cobrar', money($('#c-val').value)],
       ['Rol', $('#c-role').value || '—'],
       ['Cuenta de cobro', $('#c-gen').checked ? 'Se genera automáticamente en PDF' : fileName('c-f1')],
-      ['Planilla PILA', fileName('c-f2') || (radTope().pilaDone ? 'Vigente (ya está en tu perfil)' : 'No requerida: aún no llegas al tope')],
-      ['Cobrado en el periodo', `${money(radTope().total)} de ${money(TOPE)} (${periodLabel(radTope().end)})`],
+      ['Planilla PILA', isReintegro() ? 'No aplica: el reintegro no hace base para planilla' : fileName('c-f2') || (radTope().pilaDone ? 'Vigente (ya está en tu perfil)' : 'No requerida: aún no llegas al tope')],
+      ['Servicio cobrado en el periodo', `${money(radTope().total)} de ${money(TOPE)} (${periodLabel(radTope().end)})`],
       ['Informe de actividades', fileName('c-f3') || 'No adjunto'],
       ['Documentos fijos', 'Cédula, RUT y certificación bancaria (ya cargados)'],
       ['Retención en la fuente', CIIU[current.docs.rut.ciiu].ret ? `Aplica (rige la actividad ${current.docs.rut.ciiu})` : `No aplica (rige la actividad ${current.docs.rut.ciiu})`]
     ];
+    if (isReintegro()) rows.splice(rows.findIndex(r => r[0] === 'Retención en la fuente'), 1);
     $('#sum').innerHTML = rows.map(() => '<li><span></span><b></b></li>').join('');
     $$('#sum li').forEach((li, k) => { $('span', li).textContent = rows[k][0]; $('b', li).textContent = rows[k][1]; });
   }, () => {
@@ -483,7 +503,8 @@
     current = getUser(current.doc);
     current.claims.unshift({
       id, event: $('#c-ev').value.split(' · ').slice(0, 2).join(' · '), date: today(), value: digits($('#c-val').value),
-      from: $('#c-from').value, to: $('#c-to').value, state: 'radicado', pila: !!$('#c-f2').files[0]
+      from: $('#c-from').value, to: $('#c-to').value, state: 'radicado', pila: !!$('#c-f2').files[0],
+      type: claimType(), concepts: isReintegro() ? concepts() : []
     });
     if ($('#c-f2').files[0]) current.docs.pila = { file: $('#c-f2').files[0].name, date: today(), expires: periodEnd(today()) };
     putUser(current);
@@ -498,6 +519,7 @@
     rad.reset(); clearFiles(rad);
     $('#c-f1').required = true; $('#c-f1').disabled = false; $('#ccField').style.opacity = 1;
     $('#topeAlert').hidden = true; $('#c-f2').required = false; $('#pilaField').hidden = true;
+    $('#c-concepts-f').hidden = true; $('#c-type-f').classList.remove('invalid'); $('#c-concepts-f').classList.remove('invalid');
     $('#c-from').max = $('#c-to').max = today();
     const st = rutStatus(current && current.docs.rut), box = $('#fixedBox');
     box.classList.toggle('bad', !st.ok);

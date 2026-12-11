@@ -228,13 +228,14 @@
               <div class="tope-bar" aria-hidden="true"><span id="topeFill"></span></div>
               <p class="tope-nums"><b id="topeUsed">$ 0</b> de $ 1.700.000</p>
               <p class="tope-msg" id="topeMsg"></p>
+              <p class="tope-note">Solo suma la prestación de servicio. Los reintegros de viáticos, alimentación y transporte no hacen base para planilla.</p>
             </div>
             <div class="p-card">
               <h3>Mis cobros</h3>
               <p class="muted">Aquí ves en qué va cada pago.</p>
               <div class="tbl-wrap">
                 <table class="tbl">
-                  <thead><tr><th>Radicado</th><th>Evento</th><th>Fecha</th><th>Valor</th><th>Estado</th></tr></thead>
+                  <thead><tr><th>Radicado</th><th>Tipo</th><th>Evento</th><th>Fecha</th><th>Valor</th><th>Estado</th></tr></thead>
                   <tbody id="claims"></tbody>
                 </table>
               </div>
@@ -295,6 +296,23 @@
               <div class="wstep on">
                 <p class="req-note">Los campos marcados con <span class="req" aria-hidden="true">*</span> son obligatorios.</p>
                 <div class="grid2">
+                  <fieldset class="field full ciiu" id="c-type-f">
+                    <legend>Tipo de cobro <span class="req" aria-hidden="true">*</span></legend>
+                    <div class="type-grid">
+                      <label class="opt-card"><input type="radio" name="c-type" value="servicio"><span><b>Prestación de servicio</b><small>Tu trabajo en el evento. Hace base para planilla y suma al tope de $ 1.700.000 del periodo.</small></span></label>
+                      <label class="opt-card"><input type="radio" name="c-type" value="reintegro"><span><b>Reintegro de gastos</b><small>Viáticos, alimentación o transporte. No hace base para planilla ni suma al tope.</small></span></label>
+                    </div>
+                    <span class="err">Elige el tipo de cobro.</span>
+                  </fieldset>
+                  <fieldset class="field full ciiu" id="c-concepts-f" hidden>
+                    <legend>¿Qué gastos vas a reintegrar? <span class="req" aria-hidden="true">*</span><small class="legend-sub">Marca todos los que apliquen.</small></legend>
+                    <div class="concepts">
+                      <label class="chip-check"><input type="checkbox" name="c-concept" value="Viáticos"><span>Viáticos</span></label>
+                      <label class="chip-check"><input type="checkbox" name="c-concept" value="Alimentación"><span>Alimentación</span></label>
+                      <label class="chip-check"><input type="checkbox" name="c-concept" value="Transporte"><span>Transporte</span></label>
+                    </div>
+                    <span class="err">Marca al menos un gasto.</span>
+                  </fieldset>
                   <div class="field full"><label for="c-ev">Evento o proyecto <span class="req" aria-hidden="true">*</span></label>
                     <select id="c-ev" required><option value="">Elige el evento</option><option>Concierto · Bogotá · 28 nov 2026</option><option>Evento corporativo · Bogotá · 26 nov 2026</option><option>Feria · Barranquilla · 22 nov 2026</option><option>Otro (lo explico en observaciones)</option></select>
                     <span class="hint">Aparecen los eventos en los que OML te registró.</span>
