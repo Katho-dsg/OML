@@ -454,12 +454,14 @@ footer{border-top:1px solid var(--acero);padding-block:56px 32px;color:var(--nie
 .pview{display:none}
 .pview.on{display:block}
 .p-hero{background:var(--negro);border-bottom:1px solid var(--acero)}
-.p-hero .wrap{padding-block:clamp(56px,8vw,96px);display:grid;grid-template-columns:1.2fr 1fr;gap:48px;align-items:end}
+.p-hero .wrap{padding-block:clamp(56px,8vw,96px);display:grid;grid-template-columns:1.15fr 1fr;gap:48px;align-items:center}
 .p-hero .wrap>*{min-width:0}
 .p-hero h1{font-size:calc(clamp(56px,8vw,112px) * var(--ds,1));margin:14px 0 18px}
 .p-hero .lead{color:#D7DDDB;font-size:18px;max-width:520px;margin:0 0 28px}
 .p-hero .ctas{display:flex;gap:12px;flex-wrap:wrap}
-.p-hero .who{border-left:1px solid var(--acero);padding-left:28px;color:var(--niebla);font-size:15px}
+.p-hero .p-aside{display:grid;gap:22px;border-left:1px solid var(--acero);padding-left:32px;justify-items:start}
+.p-hero .p-aside .cut-note{margin-top:0}
+.p-hero .who{color:var(--niebla);font-size:15px}
 .p-hero .who b{display:block;color:var(--hueso);font:var(--dw,400) calc(26px * var(--ds,1))/calc(1 * var(--dlh,1)) var(--f-display);text-transform:uppercase;margin-bottom:8px}
 .p-area{background:var(--p-bg);color:var(--p-ink)}
 .p-area .light{background:transparent}
@@ -576,7 +578,7 @@ footer{border-top:1px solid var(--acero);padding-block:56px 32px;color:var(--nie
 
 @media (max-width:860px){
   .p-hero .wrap{grid-template-columns:1fr;gap:28px}
-  .p-hero .who{border-left:0;border-top:1px solid var(--acero);padding:20px 0 0}
+  .p-hero .p-aside{border-left:0;border-top:1px solid var(--acero);padding:24px 0 0}
   .steps3,.havehand,.dash{grid-template-columns:1fr}
 }
 @media (max-width:560px){
@@ -941,3 +943,5 @@ footer .logo img{display:block;height:88px;width:auto}
 .d-actions{flex-wrap:wrap}
 .side-item .si-wait{display:block;margin-top:3px;font-size:11px;letter-spacing:0;text-transform:none;color:#E0A85A;font-weight:500}
 .month-sel{border:1px solid #C9D0CE;border-radius:8px;padding:10px 12px;font:500 14px/1.2 var(--f-body);background:#fff;color:var(--p-ink);margin-right:8px}
+.p-hero .p-aside .staff-btn{margin-top:0}
+.cut-day b{white-space:nowrap}
