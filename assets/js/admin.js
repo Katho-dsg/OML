@@ -155,6 +155,7 @@
     verificado: '<path d="M8 7h8M8 12h8M8 17h5"/><rect x="4" y="3" width="16" height="18" rx="2"/>',
     aprobado_op: '<path d="M5 12.5l4.5 4.5L19 7.5"/><circle cx="12" cy="12" r="9.5"/>',
     autorizado: '<path d="M4 7h16v12H4z M4 11h16 M8 15h3"/>',
+    devuelto: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
     todos: '<path d="M4 6h16M4 12h16M4 18h16"/>'
   };
   const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
@@ -170,10 +171,11 @@
     $$('#aPipeline .pipe').forEach(b => b.addEventListener('click', () => { tab = 'todos'; filter = filter === b.dataset.filter ? null : b.dataset.filter; render(); }));
     // Barra lateral: las cuatro etapas y todos los cobros
     const items = [...STAGES.slice(0, 4).map(s => ({ key: s.key, n: ROLES[s.role].n, label: ROLES[s.role].label, count: list.filter(x => stageOf(x.c.state).key === s.key).length, mine: canAct(s.key) })),
+      { key: 'devuelto', n: null, label: 'Devueltos al contratista', count: list.filter(x => x.c.state === 'devuelto').length, mine: true, back: true },
       { key: 'todos', n: null, label: 'Todos los cobros', count: list.length, mine: true }];
-    $('#aSide').innerHTML = items.map(t => `<button type="button" class="side-item${tab === t.key ? ' on' : ''}${t.key === 'todos' ? ' sep' : ''}" data-stab="${t.key}" aria-current="${tab === t.key ? 'page' : 'false'}">
-        ${icon(t.key)}<span class="si-text">${t.n ? `<small>Etapa ${t.n}</small>` : '<small>Vista general</small>'}${esc(t.label)}</span>
-        <em class="${t.count && t.key !== 'todos' && t.mine ? 'hot' : ''}">${t.count}</em>${t.mine ? '' : '<i class="lock" title="Solo lectura">Solo lectura</i>'}</button>`).join('');
+    $('#aSide').innerHTML = items.map(t => `<button type="button" class="side-item${tab === t.key ? ' on' : ''}${t.key === 'devuelto' ? ' sep' : ''}" data-stab="${t.key}" aria-current="${tab === t.key ? 'page' : 'false'}">
+        ${icon(t.key)}<span class="si-text">${t.n ? `<small>Etapa ${t.n}</small>` : t.back ? '<small>Esperan corrección</small>' : '<small>Vista general</small>'}${esc(t.label)}</span>
+        <em class="${t.count && t.key !== 'todos' && t.mine && !t.back ? 'hot' : ''}">${t.count}</em>${t.mine ? '' : '<i class="lock" title="Solo lectura">Solo lectura</i>'}</button>`).join('');
     $$('#aSide [data-stab]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.stab; filter = null; $('#aSearch').value = ''; render(); window.scrollTo(0, 0); }));
     $('#aPipeline').hidden = tab !== 'todos';
     // Lista
@@ -183,10 +185,11 @@
     if (tab === 'todos' && filter) rows = rows.filter(x => stageOf(x.c.state).key === filter);
     if (q) rows = rows.filter(x => [x.c.id, x.u.name, x.u.doc, x.c.event].join(' ').toLowerCase().includes(q));
     const st = STAGES.find(s => s.key === tab);
-    $('#aStep').textContent = tab === 'todos' ? 'Vista general' : `Etapa ${ROLES[st.role].n} de 4`;
-    $('#aListTitle').textContent = tab === 'todos' ? (filter ? `Todos los cobros · ${stageOf(filter).label}` : 'Todos los cobros') : ROLES[st.role].label;
-    $('#aListDesc').textContent = tab === 'todos' ? 'La etapa en que está cada cobro. Toca un contador para filtrar.' : `${ROLES[st.role].desc} Abre un cobro para revisarlo.`;
-    $('#aReadOnly').hidden = tab === 'todos' || canAct(tab);
+    const back = tab === 'devuelto';
+    $('#aStep').textContent = tab === 'todos' ? 'Vista general' : back ? 'Seguimiento' : `Etapa ${ROLES[st.role].n} de 4`;
+    $('#aListTitle').textContent = tab === 'todos' ? (filter ? `Todos los cobros · ${stageOf(filter).label}` : 'Todos los cobros') : back ? 'Devueltos al contratista' : ROLES[st.role].label;
+    $('#aListDesc').textContent = tab === 'todos' ? 'La etapa en que está cada cobro. Toca un contador para filtrar.' : back ? 'Cobros que esperan una corrección del contratista. Cuando lo corrige desde su portal, vuelve a la etapa 1. Radicación también puede retomarlo.' : `${ROLES[st.role].desc} Abre un cobro para revisarlo.`;
+    $('#aReadOnly').hidden = tab === 'todos' || back || canAct(tab);
     renderDriveCard();
     $('#aCount').textContent = `${rows.length} cobro${rows.length === 1 ? '' : 's'}${q ? ' que coinciden con la búsqueda' : ''}`;
     $('#aRows').innerHTML = rows.length ? rows.map(({ u, c }) => {
@@ -195,8 +198,8 @@
         <td>${c.type === 'reintegro' ? 'Reintegro' : 'Servicio'}</td><td>${esc(c.event)}</td><td class="num">${fdate(c.date)}</td><td class="num">${money(c.value)}</td>
         <td><span class="pill ${s.cls}">${esc(s.label)}</span></td>
         <td><span class="pill ${driveState(c).cls}">${driveState(c).label}</span></td>
-        <td><button type="button" class="btn ${canAct(s.key) ? 'btn-cta' : 'btn-line'} btn-sm" data-open="${esc(u.doc)}|${esc(c.id)}">${canAct(s.key) ? 'Revisar' : 'Ver'}</button></td></tr>`;
-    }).join('') : `<tr><td colspan="9" class="empty">${list.length ? 'No hay cobros en esta etapa.' : 'Todavía no hay cobros. Los contratistas los radican desde el portal de pagos, o puedes cargar cobros de ejemplo.'}</td></tr>`;
+        <td><button type="button" class="btn ${canAct(s.key) && s.key !== 'devuelto' ? 'btn-cta' : 'btn-line'} btn-sm" data-open="${esc(u.doc)}|${esc(c.id)}">${canAct(s.key) && s.key !== 'devuelto' ? 'Revisar' : 'Ver'}</button></td></tr>`;
+    }).join('') : `<tr><td colspan="9" class="empty">${list.length ? (tab === 'devuelto' ? 'No hay cobros devueltos.' : 'No hay cobros en esta etapa.') : 'Todavía no hay cobros. Los contratistas los radican desde el portal de pagos, o puedes cargar cobros de ejemplo.'}</td></tr>`;
     $$('#aRows [data-open]').forEach(b => b.addEventListener('click', () => { const [d, id] = b.dataset.open.split('|'); openDrawer(d, id); }));
   }
   $('#aSearch').addEventListener('input', render);
@@ -241,7 +244,7 @@
     $('#dStage').textContent = `${c.id} · ${s.label}`;
     const idx = { radicado: 0, verificado: 1, revision: 1, aprobado_op: 2, autorizado: 3, aprobado: 3, pagado: 4 }[c.state];
     const stepNames = ['Radicación', 'Aprobación operativa', 'Autorización de pago', 'Pagos'];
-    const stepper = `<ol class="d-steps${c.state === 'devuelto' ? ' back' : ''}">${stepNames.map((n, k) => `<li class="${idx > k ? 'done' : idx === k ? 'cur' : ''}"><span>${idx > k ? '✓' : k + 1}</span>${n}</li>`).join('')}</ol>`;
+    const stepper = `<ol class="d-steps${c.state === 'devuelto' ? ' back' : ''}">${stepNames.map((n, k) => `<li class="${idx > k ? 'past' : idx === k ? 'cur' : ''}"><span>${idx > k ? '✓' : k + 1}</span>${n}</li>`).join('')}</ol>`;
     $('#dTitle').textContent = u.name;
     const info = [
       ['Cédula', Number(u.doc).toLocaleString('es-CO')], ['Contacto', `${u.phone} · ${u.email}`], ['Cuenta', `${u.bank}, ${String(u.accType || '').toLowerCase()} ${u.acc}`],
@@ -259,7 +262,7 @@
       ['Informe de actividades', files.informe, c.fileKeys?.informe || `${u.doc}/${c.id}/informe`]
     ];
     if (c.payment) docs.push(['Soporte del pago', c.payment.file, c.payment.key]);
-    const hist = (c.history || []).map(h => `<li><b>${esc(stageOf(h.stage).key === 'radicado' && h.stage === 'radicado' ? 'Radicado por el contratista' : h.label || stageOf(h.stage).label)}</b><span>${esc(h.by)} · ${fstamp(h.date)}</span>${h.note ? `<em>${esc(h.note)}</em>` : ''}</li>`).join('');
+    const hist = (c.history || []).map(h => `<li><b>${esc(h.stage === 'radicado' && (!h.label || h.label === 'Radicado') ? 'Radicado por el contratista' : h.label || stageOf(h.stage).label)}</b><span>${esc(h.by)} · ${fstamp(h.date)}</span>${h.note ? `<em>${esc(h.note)}</em>` : ''}</li>`).join('');
     let html = stepper + (c.state === 'devuelto' ? '<p class="d-warn">Este cobro fue devuelto al contratista y espera su corrección.</p>' : '') + `<dl class="info-grid">${info.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
       <h3 class="d-h">Documentos</h3>
       <ul class="d-docs">${docs.map(([k, v, key]) => `<li><span>${esc(k)}</span><b>${v ? esc(v) : '<i>No adjunto</i>'}</b>${v && key ? `<span class="doc-btns" data-key="${esc(key)}"><button type="button" class="doc-btn" data-view="${esc(key)}">Ver</button><button type="button" class="doc-btn" data-dl="${esc(key)}">Descargar</button></span>` : ''}</li>`).join('')}</ul>
@@ -321,6 +324,13 @@
         </div>
         ${actions('✓ Confirmar pago · queda Pagado')}
       </form>`;
+    if (s.key === 'devuelto' && canAct('radicado')) html += `
+      <form class="d-form" novalidate data-act="retomar">
+        <h3 class="d-h">¿Lo devolviste por error?</h3>
+        <p class="muted">El contratista puede corregirlo desde su portal y vuelve solo a la etapa 1. Si lo devolviste por error, retómalo aquí.</p>
+        <div class="field full"><label>Nota <span class="opt">(opcional)</span></label><textarea class="d-note" placeholder="Por qué se retoma."></textarea></div>
+        <div class="d-actions"><button class="btn btn-line" type="submit" data-kind="retomar">↺ Retomar en etapa 1 · Radicación</button></div>
+      </form>`;
     if (!act && s.key !== 'pagado' && s.key !== 'devuelto') html += `<p class="d-ro">Este cobro está en la etapa <b>${esc(s.label.toLowerCase())}</b>. Lo gestiona el perfil ${esc(ROLES[s.role].n + '. ' + ROLES[s.role].label)}.</p>`;
     if (c.payment) html += `<p class="d-paid">Pagado el ${fdate(c.payment.date)} por ${money(c.payment.value)} · referencia ${esc(c.payment.ref)} · soporte ${esc(c.payment.file)}.</p>`;
     html += `<h3 class="d-h">Historial</h3><ol class="timeline">${hist}</ol>`;
@@ -360,7 +370,18 @@
       updateClaim(u.doc, c.id, x => { x.drive = { saved: true, date: new Date().toISOString(), by: admin.name, path: drive, files: names }; });
       say(`${c.id}: ${names.length} documentos guardados en el Drive.`); render(); openDrawer(u.doc, c.id);
     });
-    const form = $('#dBody .d-form');
+    const retake = $('#dBody .d-form[data-act="retomar"]');
+    if (retake) retake.addEventListener('submit', e => { e.preventDefault(); move(u.doc, c.id, 'radicado', $('.d-note', retake).value.trim(), 'Retomado en radicación'); });
+    const form = $('#dBody .d-form:not([data-act="retomar"])');
+    const si = STAGES.findIndex(x => x.key === s.key), prevStage = si > 0 && si < 4 ? STAGES[si - 1] : null;
+    if (form && prevStage) {
+      const b = document.createElement('button');
+      b.className = 'btn btn-line'; b.type = 'submit'; b.dataset.kind = 'prev';
+      b.textContent = `← Devolver a etapa ${ROLES[prevStage.role].n} · ${ROLES[prevStage.role].label}`;
+      $('.d-actions', form).prepend(b);
+      $('.d-note', form).placeholder = 'Qué debe corregir el contratista, o qué debe revisar de nuevo la etapa anterior.';
+      $('.d-note', form).previousElementSibling.innerHTML = 'Observación <span class="opt">(obligatoria si devuelves el cobro)</span>';
+    }
     if (form) {
       const approve = $('.btn-approve', form), msg = $('.ready-msg', form);
       const missing = () => {
@@ -371,12 +392,13 @@
       };
       const paintReady = () => { const m = missing(); approve.setAttribute('aria-disabled', String(!!m)); msg.textContent = m || 'Todo listo: puedes aprobar y pasar el cobro a la siguiente etapa.'; msg.classList.toggle('ok', !m); };
       form.addEventListener('input', paintReady); form.addEventListener('change', paintReady); paintReady();
-      form.addEventListener('submit', e => { e.preventDefault(); act_(e.submitter && e.submitter.dataset.kind === 'back' ? 'back' : 'next'); });
+      form.addEventListener('submit', e => { e.preventDefault(); act_((e.submitter && e.submitter.dataset.kind) || 'next'); });
       function act_(kind) {
         const note = $('.d-note', form).value.trim();
-        if (kind === 'back') {
-          if (!note) { $('.d-note', form).focus(); $('.d-note', form).classList.add('bad'); say('Escribe la observación para el contratista.'); return; }
-          move(u.doc, c.id, 'devuelto', note, `Devuelto en ${s.label.toLowerCase()}`); return;
+        if (kind === 'back' || kind === 'prev') {
+          if (!note) { $('.d-note', form).focus(); $('.d-note', form).classList.add('bad'); say(kind === 'prev' ? 'Escribe qué debe revisar de nuevo la etapa anterior.' : 'Escribe la observación para el contratista.'); return; }
+          if (kind === 'prev') { move(u.doc, c.id, prevStage.key, note, `Devuelto a ${ROLES[prevStage.role].label.toLowerCase()}`); return; }
+          move(u.doc, c.id, 'devuelto', note, `Devuelto al contratista en ${ROLES[s.role].label.toLowerCase()}`); return;
         }
         if (form.dataset.blocked) { say('Hay validaciones sin cumplir. Devuelve el cobro con una observación.'); return; }
         if (form.dataset.act === 'verificado' && !(users()[u.doc].claims.find(x => x.id === c.id).drive || {}).saved) { say(driveConf() ? 'Primero guarda los documentos en el Drive.' : 'Vincula el Drive de OML y guarda los documentos antes de verificar.'); return; }
@@ -404,7 +426,8 @@
     });
     if (!r) return;
     closeDrawer(); render();
-    say(state === 'devuelto' ? `${id} devuelto al contratista.` : `${id}: ${label.toLowerCase()}.`);
+    const st = stageOf(state);
+    say(state === 'devuelto' ? `${id} devuelto al contratista. Lo encuentras en "Devueltos al contratista".` : /^Devuelto a|^Retomado/.test(label) ? `${id}: ${label.toLowerCase()}. Ahora está en la etapa ${ROLES[st.role].n}.` : `${id}: ${label.toLowerCase()}.`);
   }
 
   /* ---------- Cobros de ejemplo ---------- */

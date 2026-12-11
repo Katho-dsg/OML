@@ -369,10 +369,30 @@
       body.appendChild(tr);
       const last = (c.history || []).slice(-1)[0];
       if (c.state !== 'devuelto' && c.state !== 'pagado') body.appendChild(progressRow(c));
-      if (c.state === 'devuelto' && last && last.note) {
+      if (c.state === 'devuelto') {
         const nr = document.createElement('tr'); nr.className = 'note-row';
-        nr.innerHTML = '<td colspan="6"><b>Observación de OML:</b> <span></span></td>';
-        $('span', nr).textContent = last.note; body.appendChild(nr);
+        nr.innerHTML = `<td colspan="6">${last && last.note ? '<b>Observación de OML:</b> <span></span>' : 'OML te devolvió este cobro.'}
+          <div class="fix"><button type="button" class="btn btn-cta btn-sm fix-open">Corregir y volver a enviar</button>
+          <form class="fix-form" hidden novalidate>
+            <div class="field"><label>Nueva cuenta de cobro <span class="opt">(si te pidieron cambiarla)</span></label><input type="file" class="fix-file" accept=".pdf,image/*"></div>
+            <div class="field"><label>¿Qué corregiste? *</label><textarea class="fix-note" required placeholder="Ej.: subí la cuenta de cobro firmada."></textarea></div>
+            <div class="fix-actions"><button type="button" class="btn btn-line btn-sm fix-cancel">Cancelar</button><button type="submit" class="btn btn-cta btn-sm">Enviar corrección</button></div>
+          </form></div></td>`;
+        if (last && last.note) $('span', nr).textContent = last.note;
+        const fo = $('.fix-form', nr), ob = $('.fix-open', nr);
+        ob.addEventListener('click', () => { if (!windowState().open) { say('La radicación de este mes cerró el 25 a las 12:00 m. Podrás enviar la corrección desde el día 1.'); return; } fo.hidden = false; ob.hidden = true; $('.fix-note', fo).focus(); });
+        $('.fix-cancel', nr).addEventListener('click', () => { fo.hidden = true; ob.hidden = false; });
+        fo.addEventListener('submit', e => {
+          e.preventDefault();
+          const note = $('.fix-note', fo).value.trim(), f = $('.fix-file', fo).files[0];
+          if (!note) { $('.fix-note', fo).focus(); say('Cuéntale a OML qué corregiste.'); return; }
+          const u = getUser(current.doc), cl = u.claims.find(x => x.id === c.id);
+          if (f) { cl.fileKeys = cl.fileKeys || {}; cl.fileKeys.cuenta = `${u.doc}/${cl.id}/cuenta`; cl.files.cuenta = f.name; store(cl.fileKeys.cuenta, f); }
+          cl.state = 'radicado'; cl.drive = null;
+          (cl.history = cl.history || []).push({ stage: 'radicado', label: 'Corregido y reenviado por el contratista', by: u.name, date: new Date().toISOString(), note });
+          putUser(u); say(`${cl.id}: corrección enviada. OML lo revisará de nuevo.`); renderPanel();
+        });
+        body.appendChild(nr);
       } else if (c.state === 'pagado' && c.payment) {
         const nr = document.createElement('tr'); nr.className = 'note-row ok';
         nr.innerHTML = '<td colspan="6"></td>';
