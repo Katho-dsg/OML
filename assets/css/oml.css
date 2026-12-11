@@ -953,3 +953,9 @@ footer .logo img{display:block;height:88px;width:auto}
 .steps4 li::before{position:absolute;top:24px;right:22px;width:28px;height:28px;margin:0;background:#E3E8E6;color:var(--p-ink);font-size:calc(15px * var(--ds,1))}
 .st-ico{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:rgba(58,122,104,.12);color:var(--verde);margin-bottom:18px}
 .st-ico svg{width:28px;height:28px}
+/* Cuenta de cobro automática */
+.auto-cc{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid rgba(58,122,104,.35);background:rgba(58,122,104,.08);border-radius:8px;font-size:14.5px}
+.auto-cc svg{width:22px;height:22px;flex:none;color:var(--verde);margin-top:1px}
+.auto-cc small{display:block;color:var(--p-mute);font-size:13px;margin-top:2px}
+.cc-preview{display:inline-flex;align-items:center;gap:8px;margin:0 0 16px}
+.cc-preview svg{width:18px;height:18px}

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="assets/css/oml.css?v=a0debaf9">
+<link rel="stylesheet" href="assets/css/oml.css?v=46158270">
 </head>
 <body class="portal-body">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -92,7 +92,7 @@
           <h2 class="p-title">Cuatro pasos para cobrar</h2>
           <ol class="steps3 steps4">
             <li><span class="st-ico" aria-hidden="true"><svg><use href="#i-user"/></svg></span><h3>Regístrate una vez</h3><p>Creas tu perfil y subes tu cédula, tu RUT y tu certificación bancaria. Quedan guardados para los próximos cobros.</p></li>
-            <li><span class="st-ico" aria-hidden="true"><svg><use href="#i-upload"/></svg></span><h3>Radica del 1 al 25</h3><p>Ingresa con tu cédula, elige si es un servicio o un reintegro de gastos y sube tu cuenta de cobro, o deja que el portal la genere.</p></li>
+            <li><span class="st-ico" aria-hidden="true"><svg><use href="#i-upload"/></svg></span><h3>Radica del 1 al 25</h3><p>Ingresa con tu cédula, elige si es un servicio o un reintegro de gastos y llena los datos del evento. Tu cuenta de cobro se genera sola.</p></li>
             <li><span class="st-ico" aria-hidden="true"><svg><use href="#i-track"/></svg></span><h3>Sigue tu pago</h3><p>Con tu número de radicado ves en qué va: radicación, revisión, aprobación del pago y pagado.</p></li>
             <li><span class="st-ico" aria-hidden="true"><svg><use href="#i-fix"/></svg></span><h3>Corrige si te lo piden</h3><p>Si falta algo, OML te devuelve el cobro con una nota. Lo corriges desde el portal y vuelve a revisión.</p></li>
           </ol>
@@ -115,11 +115,11 @@
             </div>
             <div>
               <h3>Cada vez que cobres</h3>
-              <p>PDF, JPG o PNG de máximo 10 MB. Puedes tomar una foto con el celular.</p>
+              <p>La cuenta de cobro la genera el portal con un formato único de OML: no tienes que hacerla.</p>
               <ul class="doclist">
-                <li><svg><use href="#i-doc"/></svg><span>Cuenta de cobro<small>O la generamos por ti con tus datos</small></span></li>
+                <li><svg><use href="#i-doc"/></svg><span>Datos del evento<small>Nombre del evento, fechas trabajadas, valor a cobrar y tu rol</small></span></li>
                 <li><svg><use href="#i-doc"/></svg><span>Planilla de seguridad social (PILA)<small>Solo cuando llegues a $ 1.700.000 cobrados por prestación de servicio en el mes</small></span></li>
-                <li><svg><use href="#i-doc"/></svg><span>Informe de actividades<small>Solo si OML lo pide</small></span></li>
+                <li><svg><use href="#i-doc"/></svg><span>Informe de actividades<small>Solo si OML lo pide. PDF, JPG o PNG de máximo 10 MB</small></span></li>
               </ul>
             </div>
           </div>
@@ -134,6 +134,7 @@
           </aside>
           <div class="faq-list">
             <details open><summary>¿Cuándo puedo radicar mi cuenta de cobro?</summary><p>Del día 1 al 25 de cada mes, hasta las 12:00 m. Después de esa hora la radicación se cierra y vuelve a abrir el día 1 del mes siguiente.</p></details>
+            <details><summary>¿Tengo que hacer mi cuenta de cobro?</summary><p>No. El portal la genera automáticamente en PDF con tus datos y los del cobro, con el formato único de OML. Antes de enviar puedes verla con el botón "Ver mi cuenta de cobro".</p></details>
             <details><summary>¿Tengo que subir mis documentos cada vez?</summary><p>No. La cédula, el RUT y la certificación bancaria se suben una sola vez. Solo te los pedimos de nuevo si cambian o si tu RUT cumple un año.</p></details>
             <details><summary>¿Qué actividad debe tener mi RUT?</summary><p>La 9007 o la 8299. Con la 9007 no se aplica retención en la fuente; si solo tienes la 8299, sí se aplica. Si tu RUT tiene las dos, rige la 9007.</p></details>
             <details><summary>¿Cuál es la diferencia entre servicio y reintegro de gastos?</summary><p>Prestación de servicio es lo que cobras por tu trabajo en el evento. Reintegro de gastos es lo que pagaste de tu bolsillo: transporte, viáticos o alimentación. El reintegro no suma para el tope de la planilla.</p></details>
@@ -400,10 +401,7 @@
               <div class="wstep">
                 <div class="fixed-ok" id="fixedBox"><svg><use href="#i-check"/></svg><span><b>Tus documentos fijos ya están cargados.</b> Cédula, RUT y certificación bancaria se adjuntan automáticamente a este cobro.</span></div>
                 <div class="stack">
-                  <label class="toggle"><input type="checkbox" id="c-gen"><span><b>Generar mi cuenta de cobro automáticamente</b><small>La creamos en PDF con tus datos y los del paso 1. No tienes que hacerla a mano.</small></span></label>
-                  <div class="field" id="ccField"><label for="c-f1">Cuenta de cobro <span class="req" aria-hidden="true">*</span></label>
-                    <label class="file"><svg><use href="#i-up"/></svg><span><span class="file-name" data-empty="Sube un archivo o toma una foto">Sube un archivo o toma una foto</span><small>PDF, JPG o PNG · máx. 10 MB</small></span><input id="c-f1" type="file" accept=".pdf,image/*" required></label>
-                    <span class="err">Sube tu cuenta de cobro o marca la opción para generarla.</span></div>
+                  <div class="auto-cc"><svg aria-hidden="true"><use href="#i-doc"/></svg><span><b>Tu cuenta de cobro se genera automáticamente</b><small>OML usa un formato único para todos: la creamos en PDF con tus datos y los del paso 1. No tienes que hacerla ni subirla. Puedes verla antes de enviar.</small></span></div>
                   <fieldset class="field ciiu" id="c-383-f">
                     <legend>¿Deseas aplicar el artículo 383 del Estatuto Tributario? <span class="req" aria-hidden="true">*</span><small class="legend-sub">Es la tabla de retención en la fuente para personas naturales con rentas de trabajo. Normalmente aplica si no has contratado ni vinculado a dos o más trabajadores para prestar el servicio. Si tienes dudas, consulta con tu contador.</small></legend>
                     <div class="type-grid">
@@ -422,6 +420,7 @@
               </div>
               <div class="wstep">
                 <ul class="summary" id="sum"></ul>
+                <button class="btn btn-line btn-sm cc-preview" type="button" id="ccPreview"><svg aria-hidden="true"><use href="#i-doc"/></svg>Ver mi cuenta de cobro</button>
                 <label class="consent"><input type="checkbox" id="c-ok" required> <span>Confirmo que la información y los documentos son correctos.</span></label>
               </div>
               <div class="row-actions">
@@ -481,6 +480,6 @@
 <script src="assets/js/oml.js?v=25a00625"></script>
 <script src="assets/js/filestore.js?v=3764cf29"></script>
 <script src="assets/js/docverify.js?v=4fd53507"></script>
-<script src="assets/js/portal.js?v=9f97df6c"></script>
+<script src="assets/js/portal.js?v=77ca6c89"></script>
 </body>
 </html>

@@ -374,8 +374,7 @@
         nr.innerHTML = `<td colspan="6">${last && last.note ? '<b>Observación de OML:</b> <span></span>' : 'OML te devolvió este cobro.'}
           <div class="fix"><button type="button" class="btn btn-cta btn-sm fix-open">Corregir y volver a enviar</button>
           <form class="fix-form" hidden novalidate>
-            <div class="field"><label>Nueva cuenta de cobro <span class="opt">(si te pidieron cambiarla)</span></label><input type="file" class="fix-file" accept=".pdf,image/*"></div>
-            <div class="field"><label>¿Qué corregiste? *</label><textarea class="fix-note" required placeholder="Ej.: subí la cuenta de cobro firmada."></textarea></div>
+            <div class="field"><label>¿Qué corregiste? *</label><textarea class="fix-note" required placeholder="Ej.: actualicé mi RUT en Mis documentos."></textarea></div>
             <div class="fix-actions"><button type="button" class="btn btn-line btn-sm fix-cancel">Cancelar</button><button type="submit" class="btn btn-cta btn-sm">Enviar corrección</button></div>
           </form></div></td>`;
         if (last && last.note) $('span', nr).textContent = last.note;
@@ -384,10 +383,9 @@
         $('.fix-cancel', nr).addEventListener('click', () => { fo.hidden = true; ob.hidden = false; });
         fo.addEventListener('submit', e => {
           e.preventDefault();
-          const note = $('.fix-note', fo).value.trim(), f = $('.fix-file', fo).files[0];
+          const note = $('.fix-note', fo).value.trim();
           if (!note) { $('.fix-note', fo).focus(); say('Cuéntale a OML qué corregiste.'); return; }
           const u = getUser(current.doc), cl = u.claims.find(x => x.id === c.id);
-          if (f) { cl.fileKeys = cl.fileKeys || {}; cl.fileKeys.cuenta = `${u.doc}/${cl.id}/cuenta`; cl.files.cuenta = f.name; store(cl.fileKeys.cuenta, f); }
           cl.state = 'radicado'; cl.drive = null;
           (cl.history = cl.history || []).push({ stage: 'radicado', label: 'Corregido y reenviado por el contratista', by: u.name, date: new Date().toISOString(), note });
           putUser(u); say(`${cl.id}: corrección enviada. OML lo revisará de nuevo.`); renderPanel();
@@ -563,10 +561,27 @@
   const fileName = id => $('#' + id).files[0]?.name;
 
   $('#c-val').addEventListener('blur', e => { if (digits(e.target.value)) e.target.value = money(e.target.value); });
-  $('#c-gen').addEventListener('change', e => {
-    const inp = $('#c-f1'), field = $('#ccField');
-    inp.required = !e.target.checked; inp.disabled = e.target.checked;
-    field.style.opacity = e.target.checked ? .45 : 1; field.classList.remove('invalid');
+  // Cuenta de cobro única: siempre la genera el portal con los datos del cobro
+  function cuentaPdf(id, date) {
+    const tipo = isReintegro() ? `Reintegro de gastos (${concepts().join(', ').toLowerCase()})` : 'Prestación de servicio';
+    const cc = `C.C. ${Number(current.doc).toLocaleString('es-CO')}`;
+    return window.omlFiles.pdf([
+      ['CUENTA DE COBRO N.º ' + id, 16, true], ['Bogotá, ' + fdate(date)], '',
+      ['OML PRODUCCIONES, BACKLINE Y RF S.A.S.', 12, true], 'NIT 901.806.493-6', '',
+      ['DEBE A:', 12, true], `${current.name.toUpperCase()}`, `${cc} · ${current.city}`, '',
+      ['LA SUMA DE:', 12, true], money($('#c-val').value) + ' (pesos colombianos)', '',
+      ['POR CONCEPTO DE:', 12, true], `${tipo} en ${$('#c-ev').value}`, `Fechas: ${fdate($('#c-from').value)} a ${fdate($('#c-to').value)}${$('#c-role').value ? ' · Rol: ' + $('#c-role').value : ''}`,
+      isReintegro() ? 'No hace base para planilla.' : `Aplicar artículo 383 del Estatuto Tributario: ${art383() === 'si' ? 'Sí' : 'No'}`, '',
+      ['PAGO A:', 12, true], `${current.bank}, cuenta ${String(current.accType).toLowerCase()} terminada en ${String(current.acc).replace(/\D/g, '').slice(-4)}`, '', '', '',
+      '______________________________', current.name, cc, '',
+      ['Generada en el portal de pagos de OML.', 8]
+    ]);
+  }
+  $('#ccPreview').addEventListener('click', () => {
+    if (!window.omlFiles) return;
+    const url = URL.createObjectURL(cuentaPdf('(borrador)', today()));
+    const w = window.open(url, '_blank'); if (w) w.opener = null;
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
   });
   draftIds.forEach(id => $('#' + id).addEventListener('input', () => save(K.draft, Object.fromEntries(draftIds.map(k => [k, $('#' + k).value])))));
 
@@ -589,7 +604,7 @@
       ['Fechas trabajadas', `${fdate($('#c-from').value)} – ${fdate($('#c-to').value)}`],
       ['Valor a cobrar', money($('#c-val').value)],
       ['Rol', $('#c-role').value || '—'],
-      ['Cuenta de cobro', $('#c-gen').checked ? 'Se genera automáticamente en PDF' : fileName('c-f1')],
+      ['Cuenta de cobro', 'Se genera automáticamente en PDF con el formato de OML'],
       ['Planilla PILA', isReintegro() ? 'No aplica: el reintegro no hace base para planilla' : fileName('c-f2') || (radTope().pilaDone ? 'Vigente (ya está en tu perfil)' : 'No requerida: aún no llegas al tope')],
       ['Servicio cobrado en el periodo', `${money(radTope().total)} de ${money(TOPE)} (${periodLabel(radTope().end)})`],
       ['Informe de actividades', fileName('c-f3') || 'No adjunto'],
@@ -610,27 +625,12 @@
       from: $('#c-from').value, to: $('#c-to').value, state: 'radicado', pila: !!$('#c-f2').files[0],
       type: claimType(), concepts: isReintegro() ? concepts() : [], art383: isReintegro() ? null : art383() === 'si',
       role: $('#c-role').value.trim(), notes: $('#c-obs').value.trim(),
-      files: { cuenta: $('#c-gen').checked ? 'cuenta-de-cobro-generada.pdf' : fileName('c-f1'), pila: fileName('c-f2') || null, informe: fileName('c-f3') || null },
+      files: { cuenta: `cuenta-de-cobro-${id}.pdf`, pila: fileName('c-f2') || null, informe: fileName('c-f3') || null },
       history: [{ stage: 'radicado', by: current.name, date: new Date().toISOString(), note: '' }]
     });
     const cl = current.claims[0], base = `${current.doc}/${id}`;
     cl.fileKeys = {};
-    if ($('#c-gen').checked && window.omlFiles) {
-      const tipo = isReintegro() ? `Reintegro de gastos (${concepts().join(', ').toLowerCase()})` : 'Prestación de servicio';
-      const pdfBlob = window.omlFiles.pdf([
-        ['CUENTA DE COBRO N.º ' + id, 16, true], ['Bogotá, ' + fdate(today())], '',
-        ['OML PRODUCCIONES, BACKLINE Y RF S.A.S.', 12, true], 'NIT 901.806.493-6', '',
-        ['DEBE A:', 12, true], `${current.name.toUpperCase()}`, `C.C. ${Number(current.doc).toLocaleString('es-CO')} · ${current.city}`, '',
-        ['LA SUMA DE:', 12, true], money($('#c-val').value) + ' (pesos colombianos)', '',
-        ['POR CONCEPTO DE:', 12, true], `${tipo} en ${$('#c-ev').value}`, `Fechas: ${fdate($('#c-from').value)} a ${fdate($('#c-to').value)}${$('#c-role').value ? ' · Rol: ' + $('#c-role').value : ''}`,
-        isReintegro() ? 'No hace base para planilla.' : `Aplicar artículo 383 del Estatuto Tributario: ${art383() === 'si' ? 'Sí' : 'No'}`, '',
-        ['PAGO A:', 12, true], `${current.bank}, cuenta ${String(current.accType).toLowerCase()} terminada en ${current.acc.replace(/\D/g, '')}`, '', '', '',
-        '______________________________', current.name, `C.C. ${Number(current.doc).toLocaleString('es-CO')}`, '',
-        ['Generada en el portal de pagos de OML.', 8]
-      ]);
-      cl.fileKeys.cuenta = base + '/cuenta'; store(cl.fileKeys.cuenta, pdfBlob, `cuenta-de-cobro-${id}.pdf`);
-      cl.files.cuenta = `cuenta-de-cobro-${id}.pdf`;
-    } else if ($('#c-f1').files[0]) { cl.fileKeys.cuenta = base + '/cuenta'; store(cl.fileKeys.cuenta, $('#c-f1').files[0]); }
+    if (window.omlFiles) { cl.fileKeys.cuenta = base + '/cuenta'; store(cl.fileKeys.cuenta, cuentaPdf(id, today()), cl.files.cuenta); }
     if ($('#c-f2').files[0]) { cl.fileKeys.pila = base + '/pila'; store(cl.fileKeys.pila, $('#c-f2').files[0]); }
     if ($('#c-f3').files[0]) { cl.fileKeys.informe = base + '/informe'; store(cl.fileKeys.informe, $('#c-f3').files[0]); }
     if ($('#c-f2').files[0]) current.docs.pila = { file: $('#c-f2').files[0].name, date: today(), expires: periodEnd(today()), key: cl.fileKeys.pila };
@@ -644,7 +644,6 @@
   function resetRadicar() {
     $('#radFlow').hidden = false; $('#radDone').hidden = true; $('#radClosed').hidden = true;
     rad.reset(); clearFiles(rad);
-    $('#c-f1').required = true; $('#c-f1').disabled = false; $('#ccField').style.opacity = 1;
     $('#topeAlert').hidden = true; $('#c-f2').required = false; $('#pilaField').hidden = true;
     $('#c-concepts-f').hidden = true; $('#c-type-f').classList.remove('invalid'); $('#c-concepts-f').classList.remove('invalid'); $('#c-383-f').classList.remove('invalid');
     $('#c-from').max = $('#c-to').max = today();
