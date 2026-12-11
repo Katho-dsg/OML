@@ -948,3 +948,8 @@ footer .logo img{display:block;height:88px;width:auto}
 .steps3.steps4{grid-template-columns:repeat(4,1fr)}
 @media (max-width:1100px){.steps3.steps4{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.steps3.steps4{grid-template-columns:1fr}}
+/* Pasos con ícono */
+.steps4 li{position:relative}
+.steps4 li::before{position:absolute;top:24px;right:22px;width:28px;height:28px;margin:0;background:#E3E8E6;color:var(--p-ink);font-size:calc(15px * var(--ds,1))}
+.st-ico{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:rgba(58,122,104,.12);color:var(--verde);margin-bottom:18px}
+.st-ico svg{width:28px;height:28px}
