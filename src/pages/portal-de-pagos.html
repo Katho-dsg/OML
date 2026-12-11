@@ -1,4 +1,4 @@
-<!--{"title": "Portal de pagos — OML Producciones", "desc": "Radica tu cuenta de cobro y tus soportes, y sigue el estado de tu pago en un solo lugar.", "nav": "portal", "body": "portal-body", "scripts": ["assets/js/portal.js"]}-->
+<!--{"title": "Portal de pagos — OML Producciones", "desc": "Radica tu cuenta de cobro y tus soportes, y sigue el estado de tu pago en un solo lugar.", "nav": "portal", "body": "portal-body", "scripts": ["assets/js/docverify.js", "assets/js/portal.js"]}-->
 <main id="contenido">
 
   <!-- ===================== 1. INICIO / TUTORIAL ===================== -->
@@ -134,7 +134,7 @@
             <div class="wstep on">
               <p class="req-note">Los campos marcados con <span class="req" aria-hidden="true">*</span> son obligatorios.</p>
               <div class="grid2">
-                <div class="field full"><label for="r-name">Nombre completo <span class="req" aria-hidden="true">*</span></label><input id="r-name" autocomplete="name" required><span class="err">Escribe tu nombre completo.</span></div>
+                <div class="field full"><label for="r-name">Nombre completo <span class="req" aria-hidden="true">*</span></label><input id="r-name" autocomplete="name" required><span class="hint">Escríbelo exactamente como aparece en tu cédula: nombres y apellidos completos.</span><span class="err">Escribe tu nombre completo.</span></div>
                 <div class="field"><label for="r-doc">Número de cédula <span class="req" aria-hidden="true">*</span></label><input id="r-doc" inputmode="numeric" required data-digits="6" data-digits-msg="La cédula debe tener al menos 6 números."><span class="err">Escribe tu cédula.</span></div>
                 <div class="field"><label for="r-phone">Celular <span class="req" aria-hidden="true">*</span></label><input id="r-phone" type="tel" inputmode="tel" autocomplete="tel" required data-digits="10" data-digits-msg="El celular debe tener 10 números."><span class="err">Escribe tu celular.</span></div>
                 <div class="field"><label for="r-email">Correo <span class="req" aria-hidden="true">*</span></label><input id="r-email" type="email" autocomplete="email" required><span class="hint">Aquí te llegan los códigos y confirmaciones.</span><span class="err">Escribe un correo válido.</span></div>
@@ -154,13 +154,15 @@
               </div>
             </div>
             <div class="wstep">
-              <p class="req-note">Los tres documentos, los datos del RUT y la autorización son obligatorios.</p>
+              <p class="req-note">Los tres documentos, los datos del RUT y la autorización son obligatorios. Revisamos que el nombre y la cédula de cada documento coincidan con tu registro.</p>
               <div class="stack">
                 <div class="field"><label for="r-f1">Cédula (ambas caras) <span class="req" aria-hidden="true">*</span></label>
                   <label class="file"><svg><use href="#i-up"/></svg><span><span class="file-name" data-empty="Sube un archivo o toma una foto">Sube un archivo o toma una foto</span><small>PDF, JPG o PNG · máx. 10 MB</small></span><input id="r-f1" type="file" accept=".pdf,image/*" required></label>
+                  <span class="verify" id="v-r-f1" aria-live="polite"></span>
                   <span class="err">Sube tu cédula.</span></div>
                 <div class="field"><label for="r-f2">RUT <span class="req" aria-hidden="true">*</span></label>
                   <label class="file"><svg><use href="#i-up"/></svg><span><span class="file-name" data-empty="Sube un archivo o toma una foto">Sube un archivo o toma una foto</span><small>PDF, JPG o PNG · máx. 10 MB</small></span><input id="r-f2" type="file" accept=".pdf,image/*" required></label>
+                  <span class="verify" id="v-r-f2" aria-live="polite"></span>
                   <span class="err">Sube tu RUT.</span></div>
                 <div class="rut-box">
                 <div class="field"><label for="r-rut-date">Fecha de generación del RUT <span class="req" aria-hidden="true">*</span></label>
@@ -178,6 +180,7 @@
                 </div>
                 <div class="field"><label for="r-f3">Certificación bancaria <span class="req" aria-hidden="true">*</span></label>
                   <label class="file"><svg><use href="#i-up"/></svg><span><span class="file-name" data-empty="Sube un archivo o toma una foto">Sube un archivo o toma una foto</span><small>PDF, JPG o PNG · máx. 10 MB</small></span><input id="r-f3" type="file" accept=".pdf,image/*" required></label>
+                  <span class="verify" id="v-r-f3" aria-live="polite"></span>
                   <span class="err">Sube tu certificación bancaria.</span></div>
                 <label class="consent"><input type="checkbox" id="r-ok" required> <span>Autorizo a OML el tratamiento de mis datos personales y bancarios para gestionar mis pagos, según la Ley 1581 de 2012.</span></label>
               </div>
@@ -231,6 +234,7 @@
               <div class="stack">
                 <div class="field"><label for="u-f2">Nuevo RUT <span class="req" aria-hidden="true">*</span></label>
                   <label class="file"><svg><use href="#i-up"/></svg><span><span class="file-name" data-empty="Sube el RUT actualizado">Sube el RUT actualizado</span><small>PDF, JPG o PNG · máx. 10 MB</small></span><input id="u-f2" type="file" accept=".pdf,image/*" required></label>
+                  <span class="verify" id="v-u-f2" aria-live="polite"></span>
                   <span class="err">Sube tu RUT.</span></div>
                 <div class="rut-box">
                 <div class="field"><label for="u-rut-date">Fecha de generación del RUT <span class="req" aria-hidden="true">*</span></label>

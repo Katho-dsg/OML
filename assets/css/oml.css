@@ -675,3 +675,15 @@ video.ph{background:var(--grafito)}
 .legend-sub{display:block;font-weight:400;color:var(--p-mute);font-size:13px;margin-top:3px}
 .ciiu legend{margin-bottom:4px}
 .p-area{color-scheme:light}
+
+/* Verificación de documentos */
+.verify{display:block;font-size:13.5px;line-height:1.45}
+.verify:empty{display:none}
+.verify.wait{color:var(--p-mute)}
+.verify.wait::before{content:"";display:inline-block;width:12px;height:12px;margin-right:8px;vertical-align:-1px;border:2px solid #C9D0CE;border-top-color:var(--p-brand);border-radius:50%;animation:spin .8s linear infinite}
+.verify.ok{color:var(--p-ok)}
+.verify.ok::before{content:"✓ ";font-weight:700}
+.verify.bad{color:var(--p-err);background:#FBE9E9;padding:10px 12px;border-radius:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.verify.wait::before{animation:none}}
+.p-area .file.has-file.bad{border-color:var(--p-err);background:#FFF6F6}

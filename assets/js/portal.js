@@ -170,6 +170,52 @@
   $('#resend').addEventListener('click', () => say('Te enviamos un código nuevo.'));
   $('#logout').addEventListener('click', () => { setSession(null); say('Cerraste sesión.'); });
 
+  /* ---------- Nombre y cédula: deben coincidir en cada documento ---------- */
+  const DOC_LABEL = { 'r-f1': 'la cédula', 'r-f2': 'el RUT', 'r-f3': 'la certificación bancaria', 'u-f2': 'el RUT' };
+  const reads = new Map();
+  const regWho = () => ({ name: $('#r-name').value.trim(), doc: digits($('#r-doc').value) });
+  const profileWho = () => ({ name: current.name, doc: current.doc });
+  function showV(id, cls, text) {
+    const v = $('#v-' + id); if (!v) return; v.className = 'verify' + (cls ? ' ' + cls : ''); v.textContent = text || '';
+    $('#' + id)?.closest('.file')?.classList.toggle('bad', cls === 'bad');
+  }
+  function readOf(input) {
+    const f = input.files[0]; if (!f) return null;
+    const cached = reads.get(input.id);
+    if (cached && cached.file === f) return cached.pr;
+    const pr = window.omlDocs ? window.omlDocs.readText(f).catch(() => null) : Promise.resolve(null);
+    reads.set(input.id, { file: f, pr });
+    return pr;
+  }
+  function judge(text, label, who) {
+    if (text == null) return { ok: false, msg: `No pudimos leer ${label}. Sube el PDF original o una foto nítida y completa del documento.` };
+    const m = window.omlDocs.match(text, who.name, who.doc);
+    if (!m.readable) return { ok: false, msg: `No pudimos leer ${label}. Sube el PDF original o una foto nítida y completa del documento.` };
+    const bad = [];
+    if (!m.nameOk) bad.push(`el nombre (no encontramos "${m.missing.join(' ')}")`);
+    if (!m.docOk) bad.push(`la cédula ${Number(who.doc).toLocaleString('es-CO')}`);
+    if (bad.length) return { ok: false, msg: `En ${label} no coincide ${bad.join(' ni ')}. El nombre y la cédula deben ser exactamente los mismos de tu registro.` };
+    return { ok: true, msg: 'Nombre y cédula coinciden con tu registro.' };
+  }
+  async function verifyInput(input, who) {
+    const label = DOC_LABEL[input.id] || 'el documento';
+    if (!input.files[0]) return false;
+    showV(input.id, 'wait', `Leyendo ${label}… puede tardar unos segundos.`);
+    const r = judge(await readOf(input), label, who);
+    showV(input.id, r.ok ? 'ok' : 'bad', r.msg);
+    return r;
+  }
+  async function verifyAll(ids, who) {
+    const results = await Promise.all(ids.map(id => verifyInput($('#' + id), who)));
+    const firstBad = results.findIndex(r => !r || !r.ok);
+    if (firstBad >= 0) { $('#' + ids[firstBad]).closest('.field').scrollIntoView({ block: 'center' }); say('Revisa los documentos marcados: el nombre y la cédula deben coincidir con tu registro.'); return false; }
+    return true;
+  }
+  ['r-f1', 'r-f2', 'r-f3'].forEach(id => $('#' + id).addEventListener('change', e => {
+    if (e.target.files[0]) verifyInput(e.target, regWho()); else showV(id, '', '');
+  }));
+  $('#u-f2').addEventListener('change', e => { if (e.target.files[0] && current) verifyInput(e.target, profileWho()); else showV('u-f2', '', ''); });
+
   /* ---------- Asistentes por pasos ---------- */
   function wizard(form, onStep, onDone) {
     const steps = $$('.wstep', form), bars = $$('.progress li', form);
@@ -182,10 +228,16 @@
       next.innerHTML = (i === steps.length - 1 ? (form.dataset.final || 'Finalizar') : 'Continuar') + ' <svg><use href="#i-arrow"/></svg>';
       onStep && onStep(i);
     };
-    form.addEventListener('submit', e => {
+    let busy = false;
+    form.addEventListener('submit', async e => {
       e.preventDefault();
-      if (!valid(steps[i])) return;
-      if (onStep && onStep(i, 'leave') === false) return;
+      if (busy || !valid(steps[i])) return;
+      let res = onStep && onStep(i, 'leave');
+      if (res && typeof res.then === 'function') {
+        busy = true; next.disabled = true; const label = next.innerHTML; next.textContent = 'Verificando documentos…';
+        try { res = await res; } finally { busy = false; next.disabled = false; next.innerHTML = label; }
+      }
+      if (res === false) return;
       if (i < steps.length - 1) { i++; paint(); form.closest('.p-card').scrollIntoView({ block: 'start' }); } else onDone();
     });
     back.addEventListener('click', () => { if (i > 0) { i--; paint(); } });
@@ -200,7 +252,10 @@
   const reg = $('#regForm'); reg.dataset.final = 'Crear mi perfil';
   let regRut = null;
   const regW = wizard(reg, (i, phase) => {
-    if (phase === 'leave' && i === 2) { regRut = checkRut('r'); if (!regRut) return false; }
+    if (phase === 'leave' && i === 2) {
+      regRut = checkRut('r'); if (!regRut) return false;
+      return verifyAll(['r-f1', 'r-f2', 'r-f3'], regWho()).then(ok => ok || false);
+    }
     if (phase === 'leave' && i === 0) {
       const d = $('#r-doc'); d.value = digits(d.value);
       if (getUser(d.value)) { setErr(d, 'Ya existe un perfil con esta cédula. Usa la opción Ingresar.'); d.focus(); return false; }
@@ -215,7 +270,7 @@
       claims: [], created: d
     };
     putUser(u); setSession(u);
-    reg.reset(); clearFiles(reg); resetRut('r');
+    reg.reset(); clearFiles(reg); resetRut('r'); ['r-f1', 'r-f2', 'r-f3'].forEach(id => { showV(id, '', ''); reads.delete(id); });
     location.hash = 'panel';
     say('Tu perfil quedó creado. Ya puedes radicar tu primer cobro.');
   });
@@ -258,11 +313,15 @@
         <label class="file inline-file"><svg><use href="#i-up"/></svg><span><span class="file-name" data-empty="Actualizar documento">Actualizar documento</span><small>PDF, JPG o PNG · máx. ${MAX_MB} MB</small></span><input type="file" accept=".pdf,image/*" aria-label="Actualizar ${label}"></label>`;
       $('b', li).textContent = label;
       $('small', li).textContent = `${doc.file} · cargado el ${fdate(doc.date)}`;
-      $('input', li).addEventListener('change', e => {
+      $('input', li).addEventListener('change', async e => {
         const f = e.target.files[0]; if (!f) return;
         if (f.size > MAX_MB * 1024 * 1024) { say(`El archivo pesa más de ${MAX_MB} MB.`); e.target.value = ''; return; }
+        say(`Leyendo ${label.toLowerCase()}…`);
+        const text = await (window.omlDocs ? window.omlDocs.readText(f).catch(() => null) : null);
+        const r = judge(text, key === 'cedula' ? 'la cédula' : 'la certificación bancaria', profileWho());
+        if (!r.ok) { say(r.msg); e.target.value = ''; renderPanel(); return; }
         current.docs[key] = { file: f.name, date: today() }; putUser(current); renderPanel();
-        say(`${label} actualizada.`);
+        say(`${label} actualizada. ${r.msg}`);
       });
       list.appendChild(li);
     });
@@ -270,12 +329,16 @@
 
   /* Actualizar RUT desde el panel */
   const rutForm = $('#rutForm');
-  const closeRut = () => { rutForm.reset(); clearFiles(rutForm); resetRut('u'); rutForm.hidden = true; rutForm.closest('.p-card').appendChild(rutForm); };
+  const closeRut = () => { rutForm.reset(); clearFiles(rutForm); resetRut('u'); showV('u-f2', '', ''); reads.delete('u-f2'); rutForm.hidden = true; rutForm.closest('.p-card').appendChild(rutForm); };
   $('#rutCancel').addEventListener('click', closeRut);
-  rutForm.addEventListener('submit', e => {
+  rutForm.addEventListener('submit', async e => {
     e.preventDefault();
     if (!valid(rutForm)) return;
     const r = checkRut('u'); if (!r) return;
+    const btn = $('button[type=submit]', rutForm); btn.disabled = true; btn.textContent = 'Verificando…';
+    const v = await verifyInput($('#u-f2'), profileWho());
+    btn.disabled = false; btn.textContent = 'Guardar RUT';
+    if (!v || !v.ok) { say('El nombre y la cédula del RUT deben coincidir con tu registro.'); return; }
     current.docs.rut = { file: $('#u-f2').files[0].name, date: r.date, ciiu: r.ciiu, acts: r.acts, uploaded: today() };
     putUser(current); closeRut(); renderPanel();
     say('RUT actualizado.');
