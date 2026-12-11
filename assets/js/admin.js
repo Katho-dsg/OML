@@ -12,7 +12,7 @@
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (_) { return d; } };
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
   if (new URLSearchParams(location.search).get('reiniciar') === '1') {
-    [K.admins, K.session, K.drive].forEach(k => { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (_) {} });
+    [K.admins, K.session, K.drive, 'oml-admin-drive-off'].forEach(k => { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (_) {} });
     history.replaceState(null, '', location.pathname);
     setTimeout(() => say('Se borraron las cuentas de administrador de este navegador.'), 300);
   }
@@ -66,7 +66,11 @@
   }
 
   /* ---------- Google Drive (vista previa sin conexión real) ---------- */
-  const driveConf = () => load(K.drive, null);
+  /* PRUEBAS: mientras DRIVE_PRUEBA sea true, el Drive aparece ya vinculado para probar el flujo.
+     Cambiar a false cuando se conecte el Drive real. */
+  const DRIVE_PRUEBA = true, DRIVE_OFF = 'oml-admin-drive-off';
+  const DRIVE_DEMO = { account: 'drive@omlproducciones.co (prueba)', linkedBy: 'Configuración de prueba', date: '2026-12-01T08:00:00' };
+  const driveConf = () => load(K.drive, null) || (DRIVE_PRUEBA && !load(DRIVE_OFF, false) ? DRIVE_DEMO : null);
   const DRIVE_ROOT = 'Mi unidad › OML › Cuentas de cobro';
   const drivePath = (u, c) => `${DRIVE_ROOT} › ${monthOf(c.date)} › ${u.doc} - ${u.name} › ${c.id}`;
   function driveState(c) {
@@ -201,8 +205,8 @@
   }
   $('#aSearch').addEventListener('input', render);
   $('#aDriveBtn').addEventListener('click', () => {
-    if (driveConf()) { try { localStorage.removeItem(K.drive); } catch (_) {} say('Google Drive desvinculado.'); }
-    else { save(K.drive, { account: 'drive@omlproducciones.co (ejemplo)', linkedBy: admin.name, date: new Date().toISOString() }); say('Google Drive vinculado (vista previa).'); }
+    if (driveConf()) { try { localStorage.removeItem(K.drive); } catch (_) {} save(DRIVE_OFF, true); say('Google Drive desvinculado.'); }
+    else { try { localStorage.removeItem(DRIVE_OFF); } catch (_) {} save(K.drive, { account: 'drive@omlproducciones.co (ejemplo)', linkedBy: admin.name, date: new Date().toISOString() }); say('Google Drive vinculado (vista previa).'); }
     render();
   });
 
