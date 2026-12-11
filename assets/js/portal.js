@@ -98,14 +98,29 @@
   }
 
   /* ---------- Vistas por hash (#ingresar, #panel…) ---------- */
-  /* Recordatorio del cierre de radicación (día 25) */
+  /* Recordatorio del cierre de radicación (del 1 al 25 a las 12:00 m.) */
+  function renderCutInner(w, left) {
+    const date = $('#cutDate'); if (date) date.textContent = `${longDate(w.close)} a las 12:00 m.`;
+    const lf = $('#cutLeft'); if (lf) lf.textContent = `${left[0].toUpperCase() + left.slice(1)}.`;
+  }
   function renderCut() {
-    const end = periodEnd(today()), left = daysTo(end);
-    const when = left === 0 ? 'Hoy es el cierre de este periodo.' : `Próximo cierre: ${fdate(end)} (faltan ${left} día${left === 1 ? '' : 's'}).`;
+    const w = windowState();
+    const left = w.days >= 1 ? `faltan ${w.days} día${w.days === 1 ? '' : 's'}` : w.hours >= 1 ? `faltan ${w.hours} hora${w.hours === 1 ? '' : 's'}` : 'cierra en minutos';
+    const when = w.open
+      ? `Radicación abierta hasta el ${longDate(w.close)} a las 12:00 m. (${left}).`
+      : `La radicación de este mes ya cerró. Vuelve a abrir el ${longDate(w.nextOpen)}.`;
     $$('[data-cut]').forEach(el => { el.textContent = when; });
-    const date = $('#cutDate'); if (date) date.textContent = fdate(end);
-    const lf = $('#cutLeft'); if (lf) lf.textContent = left === 0 ? 'Hoy es el último día.' : `Faltan ${left} día${left === 1 ? '' : 's'}.`;
-    $('#cutPanel')?.classList.toggle('urgent', left <= 3);
+    const date = $('#cutDate'); if (date) date.textContent = `${longDate(w.close)} a las 12:00 m.`;
+    const lf = $('#cutLeft'); if (lf) lf.textContent = w.open ? `${left[0].toUpperCase() + left.slice(1)}.` : `Ya cerró: vuelve a abrir el ${longDate(w.nextOpen)}.`;
+    const np = $('#cutPanel p');
+    if (np) {
+      np.dataset.open = np.dataset.open || np.innerHTML;
+      if (w.open) np.innerHTML = np.dataset.open, renderCutInner(w, left);
+      else np.innerHTML = `<b>La radicación de este mes cerró el ${longDate(w.close)} a las 12:00 m.</b> Vuelve a abrir el ${longDate(w.nextOpen)}. Lo que radiques desde ese día entra en el siguiente periodo.`;
+    }
+    $('#cutPanel')?.classList.toggle('urgent', !w.open || w.days < 3);
+    const cta = $('#radCta');
+    if (cta) { cta.classList.toggle('is-off', !w.open); cta.setAttribute('aria-disabled', String(!w.open)); }
   }
 
   function show() {
@@ -120,7 +135,12 @@
     $$('.pview').forEach(el => el.classList.toggle('on', el.dataset.view === v));
     window.scrollTo(0, 0);
     if (v === 'panel') renderPanel();
-    if (v === 'radicar') resetRadicar();
+    if (v === 'radicar') {
+      const w = windowState();
+      $('#radClosed').hidden = w.open; $('#radFlow').hidden = !w.open; $('#radDone').hidden = true;
+      if (w.open) resetRadicar();
+      else $('#radReopen').textContent = longDate(w.nextOpen);
+    }
     if (v === 'ingresar') resetLogin();
     if (v === 'registro') regW.reset();
   }
@@ -368,24 +388,31 @@
     say('RUT actualizado.');
   });
 
-  /* ---------- Periodos con corte el 25, tope mensual y planilla PILA ----------
-     Cada periodo va del 26 de un mes al 25 del siguiente. Lo cobrado se suma por periodo
-     (según la fecha "Hasta" del trabajo). Al llegar al tope se pide la planilla PILA, que
-     queda guardada en el perfil y es válida hasta el corte del periodo en que se subió. */
+  /* ---------- Ventana de radicación, tope mensual y planilla PILA ----------
+     La radicación abre el día 1 de cada mes y cierra el 25 a las 12:00 m. Lo cobrado por
+     prestación de servicio se suma por mes (según la fecha en que se radica). Al llegar al
+     tope se pide la planilla PILA, que queda guardada y es válida hasta el cierre del mes. */
   const CORTE = 25;
+  const CORTE_HORA = 12; // 12:00 m. del día 25
   const PILA_AVISO = 5; // días antes del vencimiento para avisar que está por caducar
   const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
   const iso = (y, m, d) => new Date(Date.UTC(y, m, d, 12)).toISOString().slice(0, 10);
-  function periodEnd(day) {
-    const d = new Date((day || today()) + 'T12:00:00Z'); let y = d.getUTCFullYear(), m = d.getUTCMonth();
-    if (d.getUTCDate() > CORTE) m += 1;
-    return iso(y, m, CORTE);
-  }
-  const periodStart = end => { const d = new Date(end + 'T12:00:00Z'); return iso(d.getUTCFullYear(), d.getUTCMonth() - 1, CORTE + 1); };
+  const periodEnd = day => { const d = new Date((day || today()) + 'T12:00:00Z'); return iso(d.getUTCFullYear(), d.getUTCMonth(), CORTE); };
+  const periodStart = end => end.slice(0, 8) + '01';
   const shortDate = v => { const d = new Date(v + 'T12:00:00Z'); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`; };
   const periodLabel = end => `${shortDate(periodStart(end))} – ${shortDate(end)} ${end.slice(0, 4)}`;
   const daysTo = v => Math.round((Date.parse(v + 'T12:00:00Z') - Date.parse(today() + 'T12:00:00Z')) / 864e5);
-  const claimPeriod = c => periodEnd(c.to || c.date);
+  const claimPeriod = c => periodEnd(c.date);
+  /* ¿Está abierta la radicación ahora? (del 1 a las 00:00 al 25 a las 12:00 m.) */
+  function windowState(now = new Date()) {
+    const y = now.getFullYear(), m = now.getMonth();
+    const close = new Date(y, m, CORTE, CORTE_HORA, 0, 0);
+    const open = now < close;
+    const nextOpen = new Date(y, m + 1, 1);
+    const ms = close - now, hours = Math.floor(ms / 36e5), days = Math.floor(hours / 24);
+    return { open, close, nextOpen, days, hours };
+  }
+  const longDate = d => d.toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
 
   /* Planilla guardada en el perfil: vigente hasta el corte del periodo en que se subió */
   function pilaStatus(u) {
@@ -423,6 +450,7 @@
   const claimType = () => ($('input[name="c-type"]:checked') || {}).value || null;
   const isReintegro = () => claimType() === 'reintegro';
   const concepts = () => $$('input[name="c-concept"]:checked').map(c => c.value);
+  const art383 = () => ($('input[name="c-383"]:checked') || {}).value || null;
   function radTope() {
     if (!current) return null;
     const st = topeState(current, periodEnd($('#c-to').value || today()), isReintegro() ? 0 : digits($('#c-val').value));
@@ -455,6 +483,7 @@
     paintTope();
   }));
   $$('input[name="c-concept"]').forEach(c => c.addEventListener('change', () => $('#c-concepts-f').classList.remove('invalid')));
+  $$('input[name="c-383"]').forEach(c => c.addEventListener('change', () => $('#c-383-f').classList.remove('invalid')));
 
   /* ---------- Radicar ---------- */
   const rad = $('#radForm'); rad.dataset.final = 'Enviar cobro';
@@ -479,7 +508,8 @@
       if (to > today()) { setErr($('#c-to'), 'Solo puedes cobrar días que ya trabajaste.'); $('#c-to').focus(); return false; }
       if (!Number(digits($('#c-val').value))) { setErr($('#c-val'), 'Escribe un valor mayor a cero.'); $('#c-val').focus(); return false; }
     }
-    if (!phase && i === 1) paintPila();
+    if (!phase && i === 1) { paintPila(); $('#c-383-f').hidden = isReintegro(); }
+    if (phase === 'leave' && i === 1 && !isReintegro() && !art383()) { $('#c-383-f').classList.add('invalid'); $('input[name="c-383"]').focus(); say('Indica si deseas aplicar el artículo 383 del Estatuto Tributario.'); return false; }
     if (phase || i !== 2) return;
     const rows = [
       ['Tipo de cobro', isReintegro() ? `Reintegro de gastos: ${concepts().join(', ').toLowerCase()}` : 'Prestación de servicio'],
@@ -492,19 +522,21 @@
       ['Servicio cobrado en el periodo', `${money(radTope().total)} de ${money(TOPE)} (${periodLabel(radTope().end)})`],
       ['Informe de actividades', fileName('c-f3') || 'No adjunto'],
       ['Documentos fijos', 'Cédula, RUT y certificación bancaria (ya cargados)'],
+      ['Artículo 383 E.T.', art383() === 'si' ? 'Sí, aplicar la tabla de retención del artículo 383' : 'No aplicar'],
       ['Retención en la fuente', CIIU[current.docs.rut.ciiu].ret ? `Aplica (rige la actividad ${current.docs.rut.ciiu})` : `No aplica (rige la actividad ${current.docs.rut.ciiu})`]
     ];
-    if (isReintegro()) rows.splice(rows.findIndex(r => r[0] === 'Retención en la fuente'), 1);
+    if (isReintegro()) ['Retención en la fuente', 'Artículo 383 E.T.'].forEach(k => rows.splice(rows.findIndex(r => r[0] === k), 1));
     $('#sum').innerHTML = rows.map(() => '<li><span></span><b></b></li>').join('');
     $$('#sum li').forEach((li, k) => { $('span', li).textContent = rows[k][0]; $('b', li).textContent = rows[k][1]; });
   }, () => {
+    if (!windowState().open) { say('La radicación de este mes cerró el 25 a las 12:00 m. Vuelve a intentarlo el día 1.'); location.hash = 'radicar'; setView('radicar'); return; }
     const seq = load(K.seq, 0) + 1; save(K.seq, seq);
     const id = `OML-${new Date().getFullYear()}-${String(seq).padStart(4, '0')}`;
     current = getUser(current.doc);
     current.claims.unshift({
       id, event: $('#c-ev').value.split(' · ').slice(0, 2).join(' · '), date: today(), value: digits($('#c-val').value),
       from: $('#c-from').value, to: $('#c-to').value, state: 'radicado', pila: !!$('#c-f2').files[0],
-      type: claimType(), concepts: isReintegro() ? concepts() : []
+      type: claimType(), concepts: isReintegro() ? concepts() : [], art383: isReintegro() ? null : art383() === 'si'
     });
     if ($('#c-f2').files[0]) current.docs.pila = { file: $('#c-f2').files[0].name, date: today(), expires: periodEnd(today()) };
     putUser(current);
@@ -515,11 +547,11 @@
   });
 
   function resetRadicar() {
-    $('#radFlow').hidden = false; $('#radDone').hidden = true;
+    $('#radFlow').hidden = false; $('#radDone').hidden = true; $('#radClosed').hidden = true;
     rad.reset(); clearFiles(rad);
     $('#c-f1').required = true; $('#c-f1').disabled = false; $('#ccField').style.opacity = 1;
     $('#topeAlert').hidden = true; $('#c-f2').required = false; $('#pilaField').hidden = true;
-    $('#c-concepts-f').hidden = true; $('#c-type-f').classList.remove('invalid'); $('#c-concepts-f').classList.remove('invalid');
+    $('#c-concepts-f').hidden = true; $('#c-type-f').classList.remove('invalid'); $('#c-concepts-f').classList.remove('invalid'); $('#c-383-f').classList.remove('invalid');
     $('#c-from').max = $('#c-to').max = today();
     const st = rutStatus(current && current.docs.rut), box = $('#fixedBox');
     box.classList.toggle('bad', !st.ok);

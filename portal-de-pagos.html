@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="assets/css/oml.css?v=6eb5a5d8">
+<link rel="stylesheet" href="assets/css/oml.css?v=ed1bf106">
 </head>
 <body class="portal-body">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -73,8 +73,8 @@
             <a class="btn btn-line" href="#registro">Es mi primera vez</a>
           </div>
           <div class="cut-note" role="note">
-            <span class="cut-day" aria-hidden="true"><b>25</b>de cada mes</span>
-            <p><b>Recuerda:</b> el cierre de radicación de facturas y cuentas de cobro es el <b>25 de cada mes</b>. Lo que radiques hasta esa fecha entra en la revisión y programación de pago del periodo. <span class="cut-next" data-cut></span></p>
+            <span class="cut-day" aria-hidden="true"><b>1–25</b>de cada mes</span>
+            <p><b>Recuerda:</b> la radicación de facturas y cuentas de cobro abre el <b>1 de cada mes</b> y cierra el <b>25 a las 12:00 m.</b> Lo que radiques en esas fechas entra en la revisión y programación de pago del periodo. <span class="cut-next" data-cut></span></p>
           </div>
         </div>
         <div class="who">
@@ -116,7 +116,7 @@
               <p>PDF, JPG o PNG de máximo 10 MB. Puedes tomar una foto con el celular.</p>
               <ul class="doclist">
                 <li><svg><use href="#i-doc"/></svg><span>Cuenta de cobro<small>O la generamos por ti con tus datos</small></span></li>
-                <li><svg><use href="#i-doc"/></svg><span>Planilla de seguridad social (PILA)<small>Solo cuando llegues a $ 1.700.000 cobrados en el periodo (corte el 25 de cada mes)</small></span></li>
+                <li><svg><use href="#i-doc"/></svg><span>Planilla de seguridad social (PILA)<small>Solo cuando llegues a $ 1.700.000 cobrados por prestación de servicio en el mes</small></span></li>
                 <li><svg><use href="#i-doc"/></svg><span>Informe de actividades<small>Solo si OML lo pide</small></span></li>
               </ul>
             </div>
@@ -150,7 +150,7 @@
           <a class="linkish" href="#inicio">← Volver</a>
           <div data-login="1">
             <h2>Ingresar</h2>
-            <p class="cut-mini" role="note"><b>Cierre de radicación: 25 de cada mes.</b> <span data-cut></span></p>
+            <p class="cut-mini" role="note"><b>Radicación: del 1 al 25 de cada mes, hasta las 12:00 m.</b> <span data-cut></span></p>
             <p class="sub">Escribe tu número de cédula y te enviamos un código de acceso a tu correo. No necesitas contraseña.</p>
             <form class="stack" id="loginA" novalidate>
               <div class="field">
@@ -273,14 +273,14 @@
         </div>
         <div class="nota" id="cutPanel" role="note">
           <span class="nota-tag">Nota</span>
-          <p><b>Recuerda que tienes plazo hasta el <span id="cutDate">25</span> para radicar tu cuenta de cobro y solicitar el pago de este periodo.</b> <span id="cutLeft"></span> Lo que radiques después entra en el siguiente periodo.</p>
+          <p><b>Recuerda que tienes plazo hasta el <span id="cutDate">25</span> para radicar tu cuenta de cobro y solicitar el pago de este periodo.</b> <span id="cutLeft"></span> La radicación abre el 1 de cada mes.</p>
         </div>
         <div class="dash">
           <div>
             <div class="cta-card">
               <h2>¿Trabajaste en un evento?</h2>
-              <p>Radica tu cobro en tres pasos. La planilla PILA solo se pide cuando llegas al tope de $ 1.700.000 en el periodo (corte el 25 de cada mes).</p>
-              <a class="btn btn-cta" href="#radicar">Radicar nuevo cobro <svg><use href="#i-arrow"/></svg></a>
+              <p>Radica tu cobro en tres pasos, del 1 al 25 de cada mes hasta las 12:00 m. La planilla PILA solo se pide cuando llegas al tope de $ 1.700.000 en el mes.</p>
+              <a class="btn btn-cta" href="#radicar" id="radCta">Radicar nuevo cobro <svg><use href="#i-arrow"/></svg></a>
             </div>
             <div class="p-card tope-card" id="topeCard">
               <div class="tope-head"><h3>Tope del periodo</h3><span id="topeMonth"></span></div>
@@ -343,6 +343,11 @@
       <div class="wrap">
         <div class="p-card p-mid">
           <a class="linkish" href="#panel">← Volver a mi portal</a>
+          <div id="radClosed" class="closed-box" hidden>
+            <h2>Radicación cerrada</h2>
+            <p class="sub">La radicación de este mes cerró el 25 a las 12:00 m. Vuelve a abrir el <b id="radReopen"></b>. Lo que radiques desde ese día entra en la revisión y programación de pago del siguiente periodo.</p>
+            <a class="btn btn-line" href="#panel">Volver a mi portal</a>
+          </div>
           <div id="radFlow">
             <h2>Radicar cobro</h2>
             <p class="sub">Guardamos tu avance mientras llenas el formulario.</p>
@@ -391,6 +396,14 @@
                   <div class="field" id="ccField"><label for="c-f1">Cuenta de cobro <span class="req" aria-hidden="true">*</span></label>
                     <label class="file"><svg><use href="#i-up"/></svg><span><span class="file-name" data-empty="Sube un archivo o toma una foto">Sube un archivo o toma una foto</span><small>PDF, JPG o PNG · máx. 10 MB</small></span><input id="c-f1" type="file" accept=".pdf,image/*" required></label>
                     <span class="err">Sube tu cuenta de cobro o marca la opción para generarla.</span></div>
+                  <fieldset class="field ciiu" id="c-383-f">
+                    <legend>¿Deseas aplicar el artículo 383 del Estatuto Tributario? <span class="req" aria-hidden="true">*</span><small class="legend-sub">Es la tabla de retención en la fuente para personas naturales con rentas de trabajo. Normalmente aplica si no has contratado ni vinculado a dos o más trabajadores para prestar el servicio. Si tienes dudas, consulta con tu contador.</small></legend>
+                    <div class="type-grid">
+                      <label class="opt-card"><input type="radio" name="c-383" value="si"><span><b>Sí, aplicar el artículo 383</b><small>Se incluye en tu cuenta de cobro.</small></span></label>
+                      <label class="opt-card"><input type="radio" name="c-383" value="no"><span><b>No aplicar</b><small>Se calcula la retención de la forma general.</small></span></label>
+                    </div>
+                    <span class="err">Elige Sí o No.</span>
+                  </fieldset>
                   <div class="field" id="pilaField" hidden><label for="c-f2">Planilla de seguridad social (PILA) del periodo <span class="req" aria-hidden="true">*</span></label>
                     <p class="tope-alert" id="pilaNote"></p>
                     <label class="file"><svg><use href="#i-up"/></svg><span><span class="file-name" data-empty="Sube un archivo o toma una foto">Sube un archivo o toma una foto</span><small>PDF, JPG o PNG · máx. 10 MB</small></span><input id="c-f2" type="file" accept=".pdf,image/*"></label>
@@ -465,6 +478,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="assets/js/oml.js?v=25a00625"></script>
 <script src="assets/js/docverify.js?v=f329a531"></script>
-<script src="assets/js/portal.js?v=94c8c299"></script>
+<script src="assets/js/portal.js?v=dadd03dc"></script>
 </body>
 </html>
