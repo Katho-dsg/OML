@@ -940,3 +940,4 @@ footer .logo img{display:block;height:88px;width:auto}
 .fix-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .d-actions{flex-wrap:wrap}
 .side-item .si-wait{display:block;margin-top:3px;font-size:11px;letter-spacing:0;text-transform:none;color:#E0A85A;font-weight:500}
+.month-sel{border:1px solid #C9D0CE;border-radius:8px;padding:10px 12px;font:500 14px/1.2 var(--f-body);background:#fff;color:var(--p-ink);margin-right:8px}

@@ -136,7 +136,11 @@
   $('#aLogout').addEventListener('click', () => { setSession(null); tab = null; filter = null; closeDrawer(); showTab('login'); show(); say('Cerraste sesión.'); });
 
   /* ---------- Panel ---------- */
-  let tab = null, filter = null;
+  let tab = null, filter = null, month = '';
+  const monthSel = document.createElement('select');
+  monthSel.id = 'aMonth'; monthSel.className = 'month-sel'; monthSel.hidden = true; monthSel.setAttribute('aria-label', 'Filtrar por mes de pago');
+  $('#aSearch').before(monthSel);
+  monthSel.addEventListener('change', () => { month = monthSel.value; render(); });
   function show() {
     $$('.aview').forEach(v => v.classList.toggle('on', v.dataset.aview === (admin ? 'panel' : 'acceso')));
     document.body.classList.toggle('admin-app', !!admin);
@@ -156,6 +160,7 @@
     aprobado_op: '<path d="M5 12.5l4.5 4.5L19 7.5"/><circle cx="12" cy="12" r="9.5"/>',
     autorizado: '<path d="M4 7h16v12H4z M4 11h16 M8 15h3"/>',
     devuelto: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+    pagado: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>',
     todos: '<path d="M4 6h16M4 12h16M4 18h16"/>'
   };
   const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
@@ -172,11 +177,12 @@
     // Barra lateral: las cuatro etapas y todos los cobros
     const items = [...STAGES.slice(0, 4).map(s => ({ key: s.key, n: ROLES[s.role].n, label: ROLES[s.role].label, count: list.filter(x => stageOf(x.c.state).key === s.key).length, waiting: s.key === 'radicado' ? list.filter(x => x.c.state === 'devuelto').length : 0, mine: canAct(s.key) })),
       { key: 'devuelto', n: null, label: 'Devueltos al contratista', count: list.filter(x => x.c.state === 'devuelto').length, mine: true, back: true },
+      ...(admin.role === 'general' ? [{ key: 'pagado', n: null, label: 'Historial de pagos', count: list.filter(x => x.c.state === 'pagado').length, mine: true, hist: true }] : []),
       { key: 'todos', n: null, label: 'Todos los cobros', count: list.length, mine: true }];
     $('#aSide').innerHTML = items.map(t => `<button type="button" class="side-item${tab === t.key ? ' on' : ''}${t.key === 'devuelto' ? ' sep' : ''}" data-stab="${t.key}" aria-current="${tab === t.key ? 'page' : 'false'}">
-        ${icon(t.key)}<span class="si-text">${t.n ? `<small>Etapa ${t.n}</small>` : t.back ? '<small>Esperan corrección</small>' : '<small>Vista general</small>'}${esc(t.label)}${t.waiting ? `<small class="si-wait">+ ${t.waiting} devuelto${t.waiting === 1 ? '' : 's'} esperando corrección</small>` : ''}</span>
-        <em class="${t.count && t.key !== 'todos' && t.mine && !t.back ? 'hot' : ''}">${t.count}</em>${t.mine ? '' : '<i class="lock" title="Solo lectura">Solo lectura</i>'}</button>`).join('');
-    $$('#aSide [data-stab]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.stab; filter = null; $('#aSearch').value = ''; render(); window.scrollTo(0, 0); }));
+        ${icon(t.key)}<span class="si-text">${t.n ? `<small>Etapa ${t.n}</small>` : t.back ? '<small>Esperan corrección</small>' : t.hist ? '<small>Cuentas pagadas</small>' : '<small>Vista general</small>'}${esc(t.label)}${t.waiting ? `<small class="si-wait">+ ${t.waiting} devuelto${t.waiting === 1 ? '' : 's'} esperando corrección</small>` : ''}</span>
+        <em class="${t.count && t.key !== 'todos' && t.mine && !t.back && !t.hist ? 'hot' : ''}">${t.count}</em>${t.mine ? '' : '<i class="lock" title="Solo lectura">Solo lectura</i>'}</button>`).join('');
+    $$('#aSide [data-stab]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.stab; filter = null; $('#aSearch').value = ''; month = ''; render(); window.scrollTo(0, 0); }));
     $('#aPipeline').hidden = tab !== 'todos';
     // Lista
     const q = $('#aSearch').value.trim().toLowerCase();
@@ -184,27 +190,40 @@
     // Radicación también ve los devueltos: siguen siendo suyos mientras el contratista corrige
     if (tab === 'radicado') rows = rows.filter(x => x.c.state === 'radicado' || x.c.state === 'devuelto').sort((a, b) => (a.c.state === 'devuelto') - (b.c.state === 'devuelto'));
     else if (tab !== 'todos') rows = rows.filter(x => stageOf(x.c.state).key === tab);
+    const hist = tab === 'pagado';
+    const payDate = c => (c.payment && c.payment.date) || (c.history || []).filter(h => h.stage === 'pagado').map(h => h.date.slice(0, 10)).pop() || c.date || '';
+    if (hist) {
+      const months = [...new Set(rows.map(x => payDate(x.c).slice(0, 7)).filter(Boolean))].sort().reverse();
+      if (month && !months.includes(month)) month = '';
+      monthSel.innerHTML = '<option value="">Todos los meses</option>' + months.map(m => `<option value="${m}"${m === month ? ' selected' : ''}>${new Date(m + '-15').toLocaleDateString('es-CO', { month: 'long', year: 'numeric' })}</option>`).join('');
+      if (month) rows = rows.filter(x => payDate(x.c).startsWith(month));
+      rows = rows.slice().sort((a, b) => payDate(b.c).localeCompare(payDate(a.c)));
+    }
+    monthSel.hidden = !hist;
     if (tab === 'todos' && filter) rows = rows.filter(x => stageOf(x.c.state).key === filter);
     if (q) rows = rows.filter(x => [x.c.id, x.u.name, x.u.doc, x.c.event].join(' ').toLowerCase().includes(q));
     const st = STAGES.find(s => s.key === tab);
     const back = tab === 'devuelto';
-    $('#aStep').textContent = tab === 'todos' ? 'Vista general' : back ? 'Seguimiento' : `Etapa ${ROLES[st.role].n} de 4`;
-    $('#aListTitle').textContent = tab === 'todos' ? (filter ? `Todos los cobros · ${stageOf(filter).label}` : 'Todos los cobros') : back ? 'Devueltos al contratista' : ROLES[st.role].label;
-    $('#aListDesc').textContent = tab === 'todos' ? 'La etapa en que está cada cobro. Toca un contador para filtrar.' : back ? 'Cobros que esperan una corrección del contratista. Cuando lo corrige desde su portal, vuelve a la etapa 1. Radicación también puede retomarlo.' : `${ROLES[st.role].desc} Abre un cobro para revisarlo.`;
-    $('#aReadOnly').hidden = tab === 'todos' || back || canAct(tab);
+    $('#aStep').textContent = tab === 'todos' ? 'Vista general' : back ? 'Seguimiento' : hist ? 'Administrador general' : `Etapa ${ROLES[st.role].n} de 4`;
+    $('#aListTitle').textContent = tab === 'todos' ? (filter ? `Todos los cobros · ${stageOf(filter).label}` : 'Todos los cobros') : back ? 'Devueltos al contratista' : hist ? 'Historial de pagos' : ROLES[st.role].label;
+    $('#aListDesc').textContent = tab === 'todos' ? 'La etapa en que está cada cobro. Toca un contador para filtrar.' : hist ? 'Todas las cuentas de cobro que ya se pagaron, de la más reciente a la más antigua. Filtra por mes o busca por contratista, cédula o radicado.' : back ? 'Cobros que esperan una corrección del contratista. Cuando lo corrige desde su portal, vuelve a la etapa 1. Radicación también puede retomarlo.' : `${ROLES[st.role].desc} Abre un cobro para revisarlo.`;
+    $('#aReadOnly').hidden = tab === 'todos' || back || hist || canAct(tab);
     renderDriveCard();
     const nBack = tab === 'radicado' ? rows.filter(x => x.c.state === 'devuelto').length : 0, nRad = rows.length - nBack;
-    $('#aCount').textContent = tab === 'radicado' && nBack
+    const paidTotal = rows.reduce((t, x) => t + Number((x.c.payment && x.c.payment.value) || x.c.value || 0), 0);
+    $('#aCount').textContent = hist
+      ? `${rows.length} cuenta${rows.length === 1 ? '' : 's'} de cobro pagada${rows.length === 1 ? '' : 's'} · ${money(paidTotal)} en total`
+      : tab === 'radicado' && nBack
       ? `${nRad} por verificar · ${nBack} devuelto${nBack === 1 ? '' : 's'} esperando corrección del contratista${q ? ' (búsqueda)' : ''}`
       : `${rows.length} cobro${rows.length === 1 ? '' : 's'}${q ? ' que coinciden con la búsqueda' : ''}`;
     $('#aRows').innerHTML = rows.length ? rows.map(({ u, c }) => {
       const s = stageOf(c.state);
       return `<tr><td class="rad">${esc(c.id)}</td><td><b>${esc(u.name)}</b><small class="sub-cell">C.C. ${esc(Number(u.doc).toLocaleString('es-CO'))}</small></td>
-        <td>${c.type === 'reintegro' ? 'Reintegro' : 'Servicio'}</td><td>${esc(c.event)}</td><td class="num">${fdate(c.date)}</td><td class="num">${money(c.value)}</td>
-        <td><span class="pill ${s.cls}">${esc(s.key === 'devuelto' ? 'Devuelto · espera corrección' : s.label)}</span></td>
+        <td>${c.type === 'reintegro' ? 'Reintegro' : 'Servicio'}</td><td>${esc(c.event)}</td><td class="num">${fdate(c.date)}</td><td class="num">${money(hist && c.payment ? c.payment.value : c.value)}</td>
+        <td><span class="pill ${s.cls}">${esc(s.key === 'devuelto' ? 'Devuelto · espera corrección' : s.key === 'pagado' ? `Pagado el ${fdate(payDate(c))}` : s.label)}</span>${hist && c.payment && c.payment.ref ? `<small class="sub-cell">Ref. ${esc(c.payment.ref)}</small>` : ''}</td>
         <td><span class="pill ${driveState(c).cls}">${driveState(c).label}</span></td>
         <td><button type="button" class="btn ${canAct(s.key) && s.key !== 'devuelto' ? 'btn-cta' : 'btn-line'} btn-sm" data-open="${esc(u.doc)}|${esc(c.id)}">${canAct(s.key) && s.key !== 'devuelto' ? 'Revisar' : 'Ver'}</button></td></tr>`;
-    }).join('') : `<tr><td colspan="9" class="empty">${list.length ? (tab === 'devuelto' ? 'No hay cobros devueltos.' : 'No hay cobros en esta etapa.') : 'Todavía no hay cobros. Los contratistas los radican desde el portal de pagos, o puedes cargar cobros de ejemplo.'}</td></tr>`;
+    }).join('') : `<tr><td colspan="9" class="empty">${list.length ? (tab === 'devuelto' ? 'No hay cobros devueltos.' : hist ? 'Todavía no hay cuentas de cobro pagadas.' : 'No hay cobros en esta etapa.') : 'Todavía no hay cobros. Los contratistas los radican desde el portal de pagos, o puedes cargar cobros de ejemplo.'}</td></tr>`;
     $$('#aRows [data-open]').forEach(b => b.addEventListener('click', () => { const [d, id] = b.dataset.open.split('|'); openDrawer(d, id); }));
   }
   $('#aSearch').addEventListener('input', render);
