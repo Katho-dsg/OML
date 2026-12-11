@@ -811,3 +811,11 @@ video.ph{background:var(--grafito)}
 .timeline em{font-style:normal;background:#FBF1E1;color:#7A4E0E;padding:6px 10px;border-radius:6px;font-size:13px}
 @media (max-width:1080px){.pipeline{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:560px){.pipeline{grid-template-columns:1fr 1fr}.info-grid{grid-template-columns:1fr}.drawer-card{padding:24px 18px 32px}.list-head input{min-width:0;width:100%}}
+
+/* Accesos al panel administrativo */
+.staff-link{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0 0;padding-top:16px;border-top:1px solid var(--p-line);font-size:14px;color:var(--p-mute)}
+.staff-link svg{width:16px;height:16px;color:var(--p-brand)}
+.staff-btn{display:flex;width:fit-content;align-items:center;gap:8px;margin-top:16px;padding:10px 14px;border:1px solid var(--acero);border-radius:6px;color:var(--hueso);text-decoration:none;font:600 13.5px/1 var(--f-body)}
+.staff-btn:hover{border-color:var(--verde-luz);color:var(--verde-luz)}
+.staff-btn svg{width:16px;height:16px;color:var(--verde-luz)}
+.mobile-nav .mnav-staff{font:500 15px/1 var(--f-body)!important;color:var(--niebla);border-bottom:0!important;padding-top:18px!important}
