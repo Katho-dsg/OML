@@ -79,6 +79,15 @@
           <p id="aListDesc"></p>
           <p class="ro-tag" id="aReadOnly" hidden>Solo lectura: esta etapa la gestiona otro perfil.</p>
         </header>
+        <div class="drive-card" id="aDrive" hidden>
+          <span class="drive-logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.2 3h7.6l6.2 10.8-3.8 6.6H5.8L2 13.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8.2 3l6.1 10.8H22M5.8 20.4l6.2-10.8M15.8 3 9.7 13.8H2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>
+          <div class="drive-text">
+            <b>Google Drive <span class="pill" id="aDrivePill"></span></b>
+            <span id="aDriveText"></span>
+            <small>Vista previa: la conexión real con el Drive de OML se configura en la siguiente etapa del proyecto.</small>
+          </div>
+          <button class="btn btn-sm" type="button" id="aDriveBtn"></button>
+        </div>
         <div class="pipeline" id="aPipeline" aria-label="Cobros por etapa"></div>
         <div class="p-card">
           <div class="list-head">
@@ -87,7 +96,7 @@
           </div>
           <div class="tbl-wrap">
             <table class="tbl">
-              <thead><tr><th>Radicado</th><th>Contratista</th><th>Tipo</th><th>Evento</th><th>Radicado el</th><th>Valor</th><th>Estado</th><th></th></tr></thead>
+              <thead><tr><th>Radicado</th><th>Contratista</th><th>Tipo</th><th>Evento</th><th>Radicado el</th><th>Valor</th><th>Estado</th><th>Drive</th><th></th></tr></thead>
               <tbody id="aRows"></tbody>
             </table>
           </div>

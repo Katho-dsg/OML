@@ -6,13 +6,13 @@
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const say = msg => window.omlSay && window.omlSay(msg);
-  const K = { users: 'oml-portal-usuarios', admins: 'oml-admin-usuarios', session: 'oml-admin-sesion' };
+  const K = { users: 'oml-portal-usuarios', admins: 'oml-admin-usuarios', session: 'oml-admin-sesion', drive: 'oml-admin-drive' };
   const AUTH_CODE = 'OML-2026';
   const TOPE = 1700000, CORTE = 25;
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (_) { return d; } };
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
   if (new URLSearchParams(location.search).get('reiniciar') === '1') {
-    [K.admins, K.session].forEach(k => { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (_) {} });
+    [K.admins, K.session, K.drive].forEach(k => { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (_) {} });
     history.replaceState(null, '', location.pathname);
     setTimeout(() => say('Se borraron las cuentas de administrador de este navegador.'), 300);
   }
@@ -63,6 +63,28 @@
     const all = users(); const u = all[doc]; if (!u) return null;
     const c = u.claims.find(x => x.id === id); if (!c) return null;
     fn(c, u); save(K.users, all); return { u, c };
+  }
+
+  /* ---------- Google Drive (vista previa sin conexión real) ---------- */
+  const driveConf = () => load(K.drive, null);
+  const DRIVE_ROOT = 'Mi unidad › OML › Cuentas de cobro';
+  const drivePath = (u, c) => `${DRIVE_ROOT} › ${monthOf(c.date)} › ${u.doc} - ${u.name} › ${c.id}`;
+  function driveState(c) {
+    if (c.drive && c.drive.saved) return { cls: 'ok', label: 'Guardado' };
+    if (!driveConf()) return { cls: 'info', label: 'Sin vincular' };
+    return { cls: 'warn', label: 'Pendiente' };
+  }
+  function renderDriveCard() {
+    const card = $('#aDrive'), conf = driveConf();
+    card.hidden = !(tab === 'radicado' || tab === 'todos');
+    $('#aDrivePill').className = 'pill ' + (conf ? 'ok' : 'err');
+    $('#aDrivePill').textContent = conf ? 'Vinculado' : 'No vinculado';
+    $('#aDriveText').textContent = conf
+      ? `Conectado con ${conf.account}. Los cobros se guardan en "${DRIVE_ROOT}", en una carpeta por mes y por contratista.`
+      : 'Vincula el Drive de OML para guardar automáticamente los documentos de cada cobro radicado.';
+    const btn = $('#aDriveBtn');
+    btn.className = 'btn btn-sm ' + (conf ? 'btn-line' : 'btn-cta');
+    btn.textContent = conf ? 'Desvincular' : 'Vincular Google Drive';
   }
 
   /* ---------- Sesión de administrador ---------- */
@@ -165,17 +187,24 @@
     $('#aListTitle').textContent = tab === 'todos' ? (filter ? `Todos los cobros · ${stageOf(filter).label}` : 'Todos los cobros') : ROLES[st.role].label;
     $('#aListDesc').textContent = tab === 'todos' ? 'La etapa en que está cada cobro. Toca un contador para filtrar.' : `${ROLES[st.role].desc} Abre un cobro para revisarlo.`;
     $('#aReadOnly').hidden = tab === 'todos' || canAct(tab);
+    renderDriveCard();
     $('#aCount').textContent = `${rows.length} cobro${rows.length === 1 ? '' : 's'}${q ? ' que coinciden con la búsqueda' : ''}`;
     $('#aRows').innerHTML = rows.length ? rows.map(({ u, c }) => {
       const s = stageOf(c.state);
       return `<tr><td class="rad">${esc(c.id)}</td><td><b>${esc(u.name)}</b><small class="sub-cell">C.C. ${esc(Number(u.doc).toLocaleString('es-CO'))}</small></td>
         <td>${c.type === 'reintegro' ? 'Reintegro' : 'Servicio'}</td><td>${esc(c.event)}</td><td class="num">${fdate(c.date)}</td><td class="num">${money(c.value)}</td>
         <td><span class="pill ${s.cls}">${esc(s.label)}</span></td>
+        <td><span class="pill ${driveState(c).cls}">${driveState(c).label}</span></td>
         <td><button type="button" class="btn ${canAct(s.key) ? 'btn-cta' : 'btn-line'} btn-sm" data-open="${esc(u.doc)}|${esc(c.id)}">${canAct(s.key) ? 'Revisar' : 'Ver'}</button></td></tr>`;
-    }).join('') : `<tr><td colspan="8" class="empty">${list.length ? 'No hay cobros en esta etapa.' : 'Todavía no hay cobros. Los contratistas los radican desde el portal de pagos, o puedes cargar cobros de ejemplo.'}</td></tr>`;
+    }).join('') : `<tr><td colspan="9" class="empty">${list.length ? 'No hay cobros en esta etapa.' : 'Todavía no hay cobros. Los contratistas los radican desde el portal de pagos, o puedes cargar cobros de ejemplo.'}</td></tr>`;
     $$('#aRows [data-open]').forEach(b => b.addEventListener('click', () => { const [d, id] = b.dataset.open.split('|'); openDrawer(d, id); }));
   }
   $('#aSearch').addEventListener('input', render);
+  $('#aDriveBtn').addEventListener('click', () => {
+    if (driveConf()) { try { localStorage.removeItem(K.drive); } catch (_) {} say('Google Drive desvinculado.'); }
+    else { save(K.drive, { account: 'drive@omlproducciones.co (ejemplo)', linkedBy: admin.name, date: new Date().toISOString() }); say('Google Drive vinculado (vista previa).'); }
+    render();
+  });
 
   /* ---------- Detalle de un cobro ---------- */
   const drawer = $('#aDrawer');
@@ -206,7 +235,7 @@
     const s = stageOf(c.state), act = canAct(s.key);
     const rut = (u.docs && u.docs.rut) || {};
     const ret = c.type === 'reintegro' ? 'No aplica: es un reintegro de gastos' : rut.ciiu === '8299' ? 'Aplica (rige la actividad 8299)' : 'No aplica (rige la actividad 9007)';
-    const drive = `Drive › OML › Cuentas de cobro › ${monthOf(c.date)} › ${u.doc} - ${u.name} › ${c.id}`;
+    const drive = drivePath(u, c), ds = driveState(c), conf = driveConf();
     const files = c.files || {};
     $('#dStage').textContent = `${c.id} · ${s.label}`;
     $('#dTitle').textContent = u.name;
@@ -226,7 +255,15 @@
     let html = `<dl class="info-grid">${info.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
       <h3 class="d-h">Documentos</h3>
       <ul class="d-docs">${docs.map(([k, v]) => `<li><span>${esc(k)}</span><b>${v ? esc(v) : '<i>No adjunto</i>'}</b></li>`).join('')}</ul>
-      <p class="drive"><b>Carpeta en el Drive:</b> ${esc(drive)}</p>`;
+      <div class="drive-box ${ds.cls}">
+        <div class="drive-box-head"><b>Google Drive</b><span class="pill ${ds.cls}">${ds.label}</span></div>
+        <p class="drive-path">${esc(drive)}</p>
+        ${c.drive && c.drive.saved
+          ? `<p class="muted">Guardado el ${fstamp(c.drive.date)} por ${esc(c.drive.by)}: ${esc(c.drive.files.join(', '))}.</p>`
+          : conf
+            ? `<p class="muted">Los documentos aún no están en el Drive.</p>${act && s.key === 'radicado' ? '<button class="btn btn-cta btn-sm" type="button" id="dDriveSave">Guardar en Drive</button>' : ''}`
+            : '<p class="muted">El Drive de OML no está vinculado. Vincúlalo desde la sección Radicación para guardar los documentos.</p>'}
+      </div>`;
 
     if (act && s.key === 'radicado') html += `
       <form class="d-form" novalidate data-act="verificado">
@@ -234,7 +271,7 @@
         <label class="check"><input type="checkbox" required> Los documentos están completos y legibles.</label>
         <label class="check"><input type="checkbox" required> El nombre y la cédula coinciden en todos los documentos.</label>
         <label class="check"><input type="checkbox" required> La retención está revisada: ${esc(ret.toLowerCase())}.</label>
-        <label class="check"><input type="checkbox" required> Los archivos quedaron guardados en la carpeta del Drive.</label>
+        <p class="check-auto ${ds.cls}">${ds.cls === 'ok' ? '✓ Los documentos están guardados en el Drive.' : '✗ Falta guardar los documentos en el Drive (botón "Guardar en Drive" arriba).'}</p>
         ${actions('Marcar como verificado')}
       </form>`;
     if (act && s.key === 'verificado') html += `
@@ -280,6 +317,11 @@
     html += `<h3 class="d-h">Historial</h3><ol class="timeline">${hist}</ol>`;
     $('#dBody').innerHTML = html;
 
+    $('#dDriveSave')?.addEventListener('click', () => {
+      const names = [u.docs?.cedula?.file, u.docs?.rut?.file, u.docs?.banco?.file, files.cuenta, files.pila, files.informe].filter(Boolean);
+      updateClaim(u.doc, c.id, x => { x.drive = { saved: true, date: new Date().toISOString(), by: admin.name, path: drive, files: names }; });
+      say(`${c.id}: ${names.length} documentos guardados en el Drive.`); render(); openDrawer(u.doc, c.id);
+    });
     const form = $('#dBody .d-form');
     if (form) {
       form.addEventListener('submit', e => { e.preventDefault(); act_(e.submitter && e.submitter.dataset.kind === 'back' ? 'back' : 'next'); });
@@ -290,6 +332,7 @@
           move(u.doc, c.id, 'devuelto', note, `Devuelto en ${s.label.toLowerCase()}`); return;
         }
         if (form.dataset.blocked) { say('Hay validaciones sin cumplir. Devuelve el cobro con una observación.'); return; }
+        if (form.dataset.act === 'verificado' && !(users()[u.doc].claims.find(x => x.id === c.id).drive || {}).saved) { say(driveConf() ? 'Primero guarda los documentos en el Drive.' : 'Vincula el Drive de OML y guarda los documentos antes de verificar.'); return; }
         const miss = $$('input[required]', form).find(i => i.type === 'checkbox' ? !i.checked : i.type === 'file' ? !i.files.length : !i.value.trim());
         if (miss) { miss.focus(); say('Completa la revisión antes de continuar.'); return; }
         const next = form.dataset.act, extra = {};
@@ -321,7 +364,7 @@
     const all = users(), m = today().slice(0, 8), prevM = (() => { const d = new Date(); d.setMonth(d.getMonth() - 1); return d.toISOString().slice(0, 8); })();
     const docsFor = (ciiu, acts) => ({ cedula: { file: 'cedula.pdf', date: m + '01' }, rut: { file: 'rut.pdf', date: m + '01', ciiu, acts }, banco: { file: 'certificacion-bancaria.pdf', date: m + '01' } });
     const h = (stage, label, by, note = '') => ({ stage, label, by, date: new Date().toISOString(), note });
-    const cl = (id, o) => Object.assign({ id, event: 'Concierto · Bogotá', date: m + '05', from: m + '03', to: m + '04', value: '600000', type: 'servicio', concepts: [], art383: false, role: 'Técnico de backline', notes: '', files: { cuenta: `cuenta-${id}.pdf`, pila: null, informe: null }, history: [h('radicado', 'Radicado', 'Contratista')] }, o);
+    const cl = (id, o) => { const c = Object.assign({ id, event: 'Concierto · Bogotá', date: m + '05', from: m + '03', to: m + '04', value: '600000', type: 'servicio', concepts: [], art383: false, role: 'Técnico de backline', notes: '', files: { cuenta: `cuenta-${id}.pdf`, pila: null, informe: null }, history: [h('radicado', 'Radicado', 'Contratista')] }, o); if (c.state !== 'radicado' && c.state !== 'devuelto') c.drive = { saved: true, date: new Date().toISOString(), by: 'Equipo OML (Radicación)', files: ['cedula.pdf', 'rut.pdf', 'certificacion-bancaria.pdf', c.files.cuenta] }; return c; };
     const demo = {
       '52345678': { name: 'Laura Gómez Ruiz', doc: '52345678', phone: '3109876543', email: 'laura@correo.com', city: 'Bogotá', bank: 'Davivienda', accType: 'Ahorros', acc: '•••0123', docs: docsFor('9007', ['9007', '8299']), demo: true, created: m + '01',
         claims: [cl('OML-EJ-0101', { state: 'radicado', value: '900000', event: 'Evento corporativo · Bogotá' }), cl('OML-EJ-0102', { state: 'verificado', type: 'reintegro', concepts: ['Transporte', 'Alimentación'], value: '150000', files: { cuenta: 'cuenta-OML-EJ-0102.pdf' }, history: [h('radicado', 'Radicado', 'Contratista'), h('verificado', 'Verificado en radicación', 'Equipo OML (Radicación)')] })] },

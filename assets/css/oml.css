@@ -876,3 +876,22 @@ video.ph{background:var(--grafito)}
 .top .logo img{display:block;height:54px;width:auto}
 footer .logo img{display:block;height:88px;width:auto}
 @media (max-width:560px){.top .logo img{height:46px}}
+
+/* Google Drive (vista previa) */
+.drive-card{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;margin-bottom:20px;padding:16px 18px;border:1px solid var(--p-line);border-radius:10px;background:#fff}
+.drive-logo{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:#EEF2F1;color:var(--p-brand)}
+.drive-logo svg{width:26px;height:26px}
+.drive-text{display:grid;gap:3px;font-size:14px;min-width:0}
+.drive-text b{display:flex;gap:10px;align-items:center;font-size:15px}
+.drive-text small{color:var(--p-mute);font-size:12px}
+.drive-box{margin-top:14px;padding:14px 16px;border-radius:10px;border:1px solid var(--p-line);background:#FAFBFA;display:grid;gap:8px}
+.drive-box.ok{background:#F1F8F4;border-color:#BFE3CD}
+.drive-box.warn{background:#FFF8E8;border-color:#F1D9A6}
+.drive-box-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.drive-path{margin:0;font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere;color:var(--p-ink)}
+.drive-box .muted{margin:0}
+.drive-box .btn{justify-self:start}
+.check-auto{margin:0;font-size:14.5px;padding:8px 10px;border-radius:6px}
+.check-auto.ok{background:#E6F4EC;color:#14613E}
+.check-auto.warn,.check-auto.info{background:#FBE9E9;color:#9B2C2C}
+@media (max-width:560px){.drive-card{grid-template-columns:1fr}.drive-logo{display:none}}
