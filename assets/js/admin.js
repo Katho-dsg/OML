@@ -251,18 +251,18 @@
       ['Observaciones del contratista', c.notes || '—']
     ];
     const docs = [
-      ['Cédula', u.docs?.cedula?.file && u.docs.cedula.file + manualTag(u.docs.cedula), u.docs?.cedula?.key],
-      ['RUT', rut.file ? `${rut.file} · actividad ${rut.ciiu} · vence ${fdate(addYear(rut.date))}${manualTag(rut)}` : null, rut.key],
-      ['Certificación bancaria', u.docs?.banco?.file && u.docs.banco.file + manualTag(u.docs.banco), u.docs?.banco?.key],
-      ['Cuenta de cobro', files.cuenta, c.fileKeys?.cuenta],
-      ['Planilla PILA', files.pila || (u.docs?.pila ? `${u.docs.pila.file} (vigente hasta ${fdate(u.docs.pila.expires)})` : null), c.fileKeys?.pila || u.docs?.pila?.key],
-      ['Informe de actividades', files.informe, c.fileKeys?.informe]
+      ['Cédula', u.docs?.cedula?.file && u.docs.cedula.file + manualTag(u.docs.cedula), u.docs?.cedula?.key || `${u.doc}/cedula`],
+      ['RUT', rut.file ? `${rut.file} · actividad ${rut.ciiu} · vence ${fdate(addYear(rut.date))}${manualTag(rut)}` : null, rut.key || `${u.doc}/rut`],
+      ['Certificación bancaria', u.docs?.banco?.file && u.docs.banco.file + manualTag(u.docs.banco), u.docs?.banco?.key || `${u.doc}/banco`],
+      ['Cuenta de cobro', files.cuenta, c.fileKeys?.cuenta || `${u.doc}/${c.id}/cuenta`],
+      ['Planilla PILA', files.pila || (u.docs?.pila ? `${u.docs.pila.file} (vigente hasta ${fdate(u.docs.pila.expires)})` : null), c.fileKeys?.pila || u.docs?.pila?.key || `${u.doc}/${c.id}/pila`],
+      ['Informe de actividades', files.informe, c.fileKeys?.informe || `${u.doc}/${c.id}/informe`]
     ];
     if (c.payment) docs.push(['Soporte del pago', c.payment.file, c.payment.key]);
     const hist = (c.history || []).map(h => `<li><b>${esc(stageOf(h.stage).key === 'radicado' && h.stage === 'radicado' ? 'Radicado por el contratista' : h.label || stageOf(h.stage).label)}</b><span>${esc(h.by)} · ${fstamp(h.date)}</span>${h.note ? `<em>${esc(h.note)}</em>` : ''}</li>`).join('');
     let html = stepper + (c.state === 'devuelto' ? '<p class="d-warn">Este cobro fue devuelto al contratista y espera su corrección.</p>' : '') + `<dl class="info-grid">${info.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
       <h3 class="d-h">Documentos</h3>
-      <ul class="d-docs">${docs.map(([k, v, key]) => `<li><span>${esc(k)}</span><b>${v ? esc(v) : '<i>No adjunto</i>'}</b>${v && key ? `<span class="doc-btns"><button type="button" class="doc-btn" data-view="${esc(key)}">Ver</button><button type="button" class="doc-btn" data-dl="${esc(key)}">Descargar</button></span>` : ''}</li>`).join('')}</ul>
+      <ul class="d-docs">${docs.map(([k, v, key]) => `<li><span>${esc(k)}</span><b>${v ? esc(v) : '<i>No adjunto</i>'}</b>${v && key ? `<span class="doc-btns" data-key="${esc(key)}"><button type="button" class="doc-btn" data-view="${esc(key)}">Ver</button><button type="button" class="doc-btn" data-dl="${esc(key)}">Descargar</button></span>` : ''}</li>`).join('')}</ul>
       <div class="drive-box ${ds.cls}">
         <div class="drive-box-head"><b>Google Drive</b><span class="pill ${ds.cls}">${ds.label}</span></div>
         <p class="drive-path">${esc(drive)}</p>
@@ -326,6 +326,31 @@
     html += `<h3 class="d-h">Historial</h3><ol class="timeline">${hist}</ol>`;
     $('#dBody').innerHTML = html;
 
+    // La cuenta de cobro automática se puede volver a generar con los datos del cobro
+    const cuentaKey = c.fileKeys?.cuenta || `${u.doc}/${c.id}/cuenta`;
+    const regenCuenta = async () => {
+      if (!window.omlFiles || !/generada|^cuenta-de-cobro-/.test(files.cuenta || '')) return false;
+      const tipo = c.type === 'reintegro' ? `Reintegro de gastos (${(c.concepts || []).join(', ').toLowerCase()})` : 'Prestación de servicio';
+      const cc = `C.C. ${Number(u.doc).toLocaleString('es-CO')}`;
+      const blob = window.omlFiles.pdf([
+        ['CUENTA DE COBRO N.º ' + c.id, 16, true], 'Bogotá, ' + fdate(c.date), '',
+        ['OML PRODUCCIONES, BACKLINE Y RF S.A.S.', 12, true], 'NIT 901.806.493-6', '',
+        ['DEBE A:', 12, true], String(u.name).toUpperCase(), `${cc} · ${u.city || ''}`, '',
+        ['LA SUMA DE:', 12, true], money(c.value) + ' (pesos colombianos)', '',
+        ['POR CONCEPTO DE:', 12, true], `${tipo} en ${c.event}`, `Fechas: ${fdate(c.from)} a ${fdate(c.to)}${c.role ? ' · Rol: ' + c.role : ''}`,
+        c.type === 'reintegro' ? 'No hace base para planilla.' : `Aplicar artículo 383 del Estatuto Tributario: ${c.art383 ? 'Sí' : 'No'}`, '',
+        ['PAGO A:', 12, true], `${u.bank}, cuenta ${String(u.accType || '').toLowerCase()} terminada en ${String(u.acc || '').replace(/\D/g, '').slice(-4)}`, '', '', '',
+        '______________________________', u.name, cc, '',
+        ['Generada en el portal de pagos de OML.', 8]
+      ]);
+      await window.omlFiles.put(cuentaKey, blob, `cuenta-de-cobro-${c.id}.pdf`);
+      return true;
+    };
+    const available = async key => !!(window.omlFiles && await window.omlFiles.get(key)) || (key === cuentaKey && await regenCuenta());
+    $$('.doc-btns', $('#dBody')).forEach(async box => {
+      if (await available(box.dataset.key)) return;
+      box.outerHTML = '<span class="doc-miss" title="Se subió antes de que el portal guardara copias, o desde otro navegador">Sin copia · pídele que lo vuelva a subir</span>';
+    });
     $$('[data-view],[data-dl]', $('#dBody')).forEach(b => b.addEventListener('click', async () => {
       const ok = window.omlFiles && await (b.dataset.view ? window.omlFiles.open(b.dataset.view) : window.omlFiles.download(b.dataset.dl));
       if (!ok) say('Este archivo no está disponible en este navegador: se subió desde otro equipo o se borraron los datos de prueba.');

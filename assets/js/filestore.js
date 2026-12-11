@@ -19,8 +19,8 @@
   async function open(key) {
     const rec = await get(key); if (!rec) return false;
     const url = URL.createObjectURL(rec.blob);
-    const w = window.open(url, '_blank', 'noopener');
-    if (!w) download(key);
+    const w = window.open(url, '_blank');
+    if (w) w.opener = null; else download(key);
     setTimeout(() => URL.revokeObjectURL(url), 60000);
     return true;
   }
