@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="assets/css/oml.css?v=30a1e7e3">
+<link rel="stylesheet" href="assets/css/oml.css?v=0c618dac">
 </head>
 <body class="portal-body">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -85,11 +85,12 @@
       <section class="p-sec">
         <div class="wrap">
           <span class="label">Cómo funciona</span>
-          <h2 class="p-title">Tres pasos para cobrar</h2>
-          <ol class="steps3">
-            <li><h3>Ingresa o regístrate</h3><p>Entras con tu cédula y un código que te llega al correo. La primera vez creas tu perfil.</p></li>
-            <li><h3>Sube tus documentos</h3><p>Tu cuenta de cobro. Tus documentos fijos quedan guardados y la planilla PILA solo se pide al llegar al tope del periodo.</p></li>
-            <li><h3>Sigue tu pago</h3><p>Recibes un número de radicado y ves en qué paso va: radicación, revisión, aprobación del pago y pagado.</p></li>
+          <h2 class="p-title">Cuatro pasos para cobrar</h2>
+          <ol class="steps3 steps4">
+            <li><h3>Regístrate una vez</h3><p>Creas tu perfil y subes tu cédula, tu RUT y tu certificación bancaria. Quedan guardados para los próximos cobros.</p></li>
+            <li><h3>Radica del 1 al 25</h3><p>Ingresa con tu cédula, elige si es un servicio o un reintegro de gastos y sube tu cuenta de cobro, o deja que el portal la genere.</p></li>
+            <li><h3>Sigue tu pago</h3><p>Con tu número de radicado ves en qué va: radicación, revisión, aprobación del pago y pagado.</p></li>
+            <li><h3>Corrige si te lo piden</h3><p>Si falta algo, OML te devuelve el cobro con una nota. Lo corriges desde el portal y vuelve a revisión.</p></li>
           </ol>
         </div>
       </section>
@@ -104,7 +105,7 @@
               <p>Quedan guardados en tu perfil. Te avisamos si alguno se vence.</p>
               <ul class="doclist">
                 <li><svg><use href="#i-doc"/></svg><span>Cédula de ciudadanía<small>Por ambas caras</small></span></li>
-                <li><svg><use href="#i-doc"/></svg><span>RUT actualizado</span></li>
+                <li><svg><use href="#i-doc"/></svg><span>RUT<small>Generado hace menos de un año, con la actividad 9007 u 8299</small></span></li>
                 <li><svg><use href="#i-doc"/></svg><span>Certificación bancaria<small>Vigencia por confirmar con OML</small></span></li>
               </ul>
             </div>
@@ -128,11 +129,16 @@
             <h2 class="p-title" style="margin-bottom:12px">Dudas comunes</h2>
           </aside>
           <div class="faq-list">
-            <details open><summary>¿Cuánto tarda mi pago?</summary><p>Depende de la revisión de contabilidad. El tiempo exacto lo confirma OML; mientras tanto, puedes ver el estado de tu cobro en "Mis cobros".</p></details>
-            <details><summary>¿Tengo que subir mi RUT cada vez?</summary><p>No. La cédula, el RUT y la certificación bancaria se suben una sola vez. Solo te los pedimos de nuevo si se vencen o cambian.</p></details>
+            <details open><summary>¿Cuándo puedo radicar mi cuenta de cobro?</summary><p>Del día 1 al 25 de cada mes, hasta las 12:00 m. Después de esa hora la radicación se cierra y vuelve a abrir el día 1 del mes siguiente.</p></details>
+            <details><summary>¿Tengo que subir mis documentos cada vez?</summary><p>No. La cédula, el RUT y la certificación bancaria se suben una sola vez. Solo te los pedimos de nuevo si cambian o si tu RUT cumple un año.</p></details>
+            <details><summary>¿Qué actividad debe tener mi RUT?</summary><p>La 9007 o la 8299. Con la 9007 no se aplica retención en la fuente; si solo tienes la 8299, sí se aplica. Si tu RUT tiene las dos, rige la 9007.</p></details>
+            <details><summary>¿Cuál es la diferencia entre servicio y reintegro de gastos?</summary><p>Prestación de servicio es lo que cobras por tu trabajo en el evento. Reintegro de gastos es lo que pagaste de tu bolsillo: transporte, viáticos o alimentación. El reintegro no suma para el tope de la planilla.</p></details>
+            <details><summary>¿Cuándo me piden la planilla PILA?</summary><p>Solo cuando tus cobros por prestación de servicio llegan a $ 1.700.000 en el mes. La planilla queda guardada en tu perfil y vale hasta el 25 de ese mes; el portal te avisa cuando está por vencer.</p></details>
+            <details><summary>¿Qué es la opción del artículo 383?</summary><p>Es para indicar si quieres que se te aplique la retención del artículo 383 del Estatuto Tributario. Solo se pregunta en los cobros por servicio. Si no estás seguro, consúltalo con tu contador o con OML.</p></details>
+            <details><summary>¿Cómo sé en qué va mi pago?</summary><p>Al radicar recibes un número de radicado. En "Mis cobros" ves el paso en que va: radicación, revisión, aprobación del pago y pagado.</p></details>
+            <details><summary>¿Qué pasa si me devuelven el cobro?</summary><p>Lo ves en "Mis cobros" con la nota de OML. Pulsa "Corregir y volver a enviar", sube lo que te pidieron y el cobro vuelve a revisión.</p></details>
+            <details><summary>¿Qué pasa si el portal no puede leer un documento?</summary><p>Si la foto o el escaneo no se ve claro, el portal no alcanza a confirmar tu nombre y tu cédula. Puedes continuar igual: el equipo de OML lo revisa a mano. Para evitarlo, sube un PDF o una foto nítida y con buena luz.</p></details>
             <details><summary>¿Puedo radicar desde el celular?</summary><p>Sí. Puedes subir archivos o tomar una foto de cada documento con la cámara del celular.</p></details>
-            <details><summary>¿Cómo sé que recibieron mis documentos?</summary><p>Al enviar ves un número de radicado y te llega una confirmación al correo.</p></details>
-            <details><summary>¿Qué pasa si me equivoco en un documento?</summary><p>Si contabilidad encuentra un problema, el cobro aparece con una nota y puedes corregirlo desde el portal.</p></details>
           </div>
         </div>
       </section>
