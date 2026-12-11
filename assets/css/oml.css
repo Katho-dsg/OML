@@ -871,3 +871,8 @@ video.ph{background:var(--grafito)}
 .admin-shell{align-content:start}
 @media (max-width:960px){.admin-shell{grid-template-rows:auto 1fr}}
 .tbl .rad{white-space:nowrap}
+
+/* Logo oficial */
+.top .logo img{display:block;height:54px;width:auto}
+footer .logo img{display:block;height:88px;width:auto}
+@media (max-width:560px){.top .logo img{height:46px}}
