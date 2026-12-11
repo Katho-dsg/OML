@@ -18,6 +18,7 @@
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
   if (new URLSearchParams(location.search).get('reiniciar') === '1') {
     Object.values(K).forEach(k => { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (_) {} });
+    window.omlFiles && window.omlFiles.clear();
     history.replaceState(null, '', location.pathname);
     setTimeout(() => say('Se borraron los perfiles y cobros guardados en este navegador.'), 300);
   }
@@ -207,6 +208,7 @@
   /* ---------- Nombre y cédula: deben coincidir en cada documento ---------- */
   const DOC_LABEL = { 'r-f1': 'la cédula', 'r-f2': 'el RUT', 'r-f3': 'la certificación bancaria', 'u-f2': 'el RUT' };
   const reads = new Map();
+  const store = (key, file, name) => window.omlFiles ? window.omlFiles.put(key, file, name) : Promise.resolve();
   const regWho = () => ({ name: $('#r-name').value.trim(), doc: digits($('#r-doc').value) });
   const profileWho = () => ({ name: current.name, doc: current.doc });
   function showV(id, cls, text) {
@@ -316,6 +318,7 @@
       docs: { cedula: { file: $('#r-f1').files[0].name, date: d, check: lastCheck['r-f1'] }, rut: { file: $('#r-f2').files[0].name, date: regRut.date, ciiu: regRut.ciiu, acts: regRut.acts, uploaded: d, check: lastCheck['r-f2'] }, banco: { file: $('#r-f3').files[0].name, date: d, check: lastCheck['r-f3'] } },
       claims: [], created: d
     };
+    [['cedula', 'r-f1'], ['rut', 'r-f2'], ['banco', 'r-f3']].forEach(([k, id]) => { u.docs[k].key = `${u.doc}/${k}`; store(u.docs[k].key, $('#' + id).files[0]); });
     putUser(u); setSession(u);
     reg.reset(); clearFiles(reg); resetRut('r'); ['r-f1', 'r-f2', 'r-f3'].forEach(id => { showV(id, '', ''); reads.delete(id); });
     location.hash = 'panel';
@@ -412,7 +415,7 @@
         const res = await (window.omlDocs ? window.omlDocs.readAll(f).catch(() => null) : null);
         const r = await judge(res, key === 'cedula' ? 'la cédula' : 'la certificación bancaria', profileWho());
         if (!r.ok) { say(r.msg); e.target.value = ''; renderPanel(); return; }
-        current.docs[key] = { file: f.name, date: today(), check: r.manual ? 'manual' : 'ok' }; putUser(current); renderPanel();
+        current.docs[key] = { file: f.name, date: today(), check: r.manual ? 'manual' : 'ok', key: `${current.doc}/${key}` }; store(current.docs[key].key, f); putUser(current); renderPanel();
         say(`${label} actualizada. ${r.msg}`);
       });
       list.appendChild(li);
@@ -431,7 +434,8 @@
     const v = await verifyInput($('#u-f2'), profileWho());
     btn.disabled = false; btn.textContent = 'Guardar RUT';
     if (!v || !v.ok) { say('El nombre y la cédula del RUT deben coincidir con tu registro.'); return; }
-    current.docs.rut = { file: $('#u-f2').files[0].name, date: r.date, ciiu: r.ciiu, acts: r.acts, uploaded: today(), check: v.manual ? 'manual' : 'ok' };
+    current.docs.rut = { file: $('#u-f2').files[0].name, date: r.date, ciiu: r.ciiu, acts: r.acts, uploaded: today(), check: v.manual ? 'manual' : 'ok', key: `${current.doc}/rut` };
+    store(current.docs.rut.key, $('#u-f2').files[0]);
     putUser(current); closeRut(); renderPanel();
     say('RUT actualizado.');
   });
@@ -589,7 +593,27 @@
       files: { cuenta: $('#c-gen').checked ? 'cuenta-de-cobro-generada.pdf' : fileName('c-f1'), pila: fileName('c-f2') || null, informe: fileName('c-f3') || null },
       history: [{ stage: 'radicado', by: current.name, date: new Date().toISOString(), note: '' }]
     });
-    if ($('#c-f2').files[0]) current.docs.pila = { file: $('#c-f2').files[0].name, date: today(), expires: periodEnd(today()) };
+    const cl = current.claims[0], base = `${current.doc}/${id}`;
+    cl.fileKeys = {};
+    if ($('#c-gen').checked && window.omlFiles) {
+      const tipo = isReintegro() ? `Reintegro de gastos (${concepts().join(', ').toLowerCase()})` : 'Prestación de servicio';
+      const pdfBlob = window.omlFiles.pdf([
+        ['CUENTA DE COBRO N.º ' + id, 16, true], ['Bogotá, ' + fdate(today())], '',
+        ['OML PRODUCCIONES, BACKLINE Y RF S.A.S.', 12, true], 'NIT 901.806.493-6', '',
+        ['DEBE A:', 12, true], `${current.name.toUpperCase()}`, `C.C. ${Number(current.doc).toLocaleString('es-CO')} · ${current.city}`, '',
+        ['LA SUMA DE:', 12, true], money($('#c-val').value) + ' (pesos colombianos)', '',
+        ['POR CONCEPTO DE:', 12, true], `${tipo} en ${$('#c-ev').value}`, `Fechas: ${fdate($('#c-from').value)} a ${fdate($('#c-to').value)}${$('#c-role').value ? ' · Rol: ' + $('#c-role').value : ''}`,
+        isReintegro() ? 'No hace base para planilla.' : `Aplicar artículo 383 del Estatuto Tributario: ${art383() === 'si' ? 'Sí' : 'No'}`, '',
+        ['PAGO A:', 12, true], `${current.bank}, cuenta ${String(current.accType).toLowerCase()} terminada en ${current.acc.replace(/\D/g, '')}`, '', '', '',
+        '______________________________', current.name, `C.C. ${Number(current.doc).toLocaleString('es-CO')}`, '',
+        ['Generada en el portal de pagos de OML.', 8]
+      ]);
+      cl.fileKeys.cuenta = base + '/cuenta'; store(cl.fileKeys.cuenta, pdfBlob, `cuenta-de-cobro-${id}.pdf`);
+      cl.files.cuenta = `cuenta-de-cobro-${id}.pdf`;
+    } else if ($('#c-f1').files[0]) { cl.fileKeys.cuenta = base + '/cuenta'; store(cl.fileKeys.cuenta, $('#c-f1').files[0]); }
+    if ($('#c-f2').files[0]) { cl.fileKeys.pila = base + '/pila'; store(cl.fileKeys.pila, $('#c-f2').files[0]); }
+    if ($('#c-f3').files[0]) { cl.fileKeys.informe = base + '/informe'; store(cl.fileKeys.informe, $('#c-f3').files[0]); }
+    if ($('#c-f2').files[0]) current.docs.pila = { file: $('#c-f2').files[0].name, date: today(), expires: periodEnd(today()), key: cl.fileKeys.pila };
     putUser(current);
     try { localStorage.removeItem(K.draft); } catch (_) {}
     $('#radNum').textContent = id;

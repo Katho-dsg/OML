@@ -924,3 +924,10 @@ footer .logo img{display:block;height:88px;width:auto}
 .verify.manual{color:#7A4E0E;background:#FFF8E8;padding:10px 12px;border-radius:6px}
 .verify.manual::before{content:"⚠ ";font-weight:700}
 .p-area .file.has-file:has(+ .verify.manual){border-color:var(--p-warn);background:#FFFBF2}
+
+/* Ver y descargar documentos en el panel */
+.d-docs li{flex-wrap:wrap;align-items:center}
+.d-docs li b{flex:1;min-width:0}
+.doc-btns{display:flex;gap:6px;flex:none}
+.doc-btn{border:1px solid #C9D0CE;background:#fff;color:var(--p-ink);border-radius:6px;padding:6px 10px;font:600 12.5px/1 var(--f-body);cursor:pointer}
+.doc-btn:hover{border-color:var(--p-brand);color:var(--p-brand)}
